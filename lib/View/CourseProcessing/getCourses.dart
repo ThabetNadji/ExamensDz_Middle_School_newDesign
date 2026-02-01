@@ -124,7 +124,7 @@ class GetCourses extends StatefulWidget {
       years = '1';
     } else {}
     if (years_ == 'الثانية إبتدائي' ||
-        years_ == 'الثانية متوسط' ||
+        years_ == 'الثاني ة متوسط' ||
         years_ == 'ثانية ثانوي') {
       years = '2';
     } else {
@@ -220,13 +220,6 @@ class GetCoursesState extends State<GetCourses> {
 
   @override
   Widget build(BuildContext context) {
-    GetCoursesWidget getCoursesWidget = GetCoursesWidget(
-        widget.subject,
-        widget.years,
-        widget.tri,
-        widget.level,
-        widget.speciality,
-        widget.yearX);
     ScrollController sc = ScrollController();
     int i = 0;
     return FutureBuilder(
@@ -234,11 +227,14 @@ class GetCoursesState extends State<GetCourses> {
       builder: (context, snapshot) {
         if (snapshot.hasData) {
           if (snapshot.data.toString() == 'true') {
-            if (widget.yearX != '') {
-              return getCoursesWidget.getCoursesEnd(); // bac, bem, 5_eme
-            } else {
-              return getCoursesWidget.getCourses(); // normal courses
-            }
+            return GetCoursesWidget(
+              subject: widget.subject,
+              years: widget.years,
+              tri: widget.tri,
+              level: widget.level,
+              speciality: widget.speciality,
+              yearX: widget.yearX,
+            );
           } else {
             return _filesPDF.isEmpty
                 ? Column(

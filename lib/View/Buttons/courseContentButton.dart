@@ -1,3 +1,5 @@
+import 'dart:ui';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import '../PDFreader/Viewpdf.dart';
 
@@ -5,138 +7,187 @@ import '../PDFreader/Viewpdf.dart';
 class CourseContentButton extends StatelessWidget {
   final Viewpdf viewpdf;
   final String titleBtn, yearX;
-  //interstitlaAds _interstitlaAds = interstitlaAds();
   final String fullPath;
-  CourseContentButton(this.viewpdf, this.titleBtn, this.yearX, this.fullPath);
+
+  const CourseContentButton(
+    this.viewpdf,
+    this.titleBtn,
+    this.yearX,
+    this.fullPath, {
+    Key? key,
+  }) : super(key: key);
+
   @override
   Widget build(BuildContext context) {
     String link = '', annee = '';
     bool withCorrection = false;
 
-    if (fullPath != '') {
-      String f = fullPath.split("/")[5];
+    if (fullPath.isNotEmpty) {
+      String f = fullPath.split("/").last;
+      if (f.startsWith('C')) withCorrection = true;
+      if (f.length >= 6) {
+        annee = f.substring(2, 6);
+      }
+    }
 
-      if (f[0] == 'C') {
-        withCorrection = true;
-      }
-      //String a = f[1];
-      String b = f[2];
-      String c = f[3];
-      String d = f[4];
-      String e = f[5];
-      annee = b + c + d + e;
-    }
     try {
-      if (yearX != '') {
-        link = titleBtn.split("/")[3]; // and 5 and 6
-        link = link.substring(0, link.indexOf('.pdf'));
+      if (yearX.isNotEmpty) {
+        link = titleBtn.split("/").last;
+        if (link.contains('.pdf')) {
+          link = link.substring(0, link.indexOf('.pdf'));
+        }
       }
-    } catch (e) {
-      print(e);
-    }
-    return Column(
-      children: [
-        ElevatedButton(
-          style: ElevatedButton.styleFrom(
-            backgroundColor: Colors.green[900],
-            foregroundColor: const Color(0xFF63d471),
-          ),
-          onPressed: () {
-            /*try {
-              _interstitlaAds.interstitialAd.show();
-            } catch (ex) {
-              print('ads faild to load ...?');
-            }*/
-            Navigator.push(context,
-                MaterialPageRoute(builder: (BuildContext context) => viewpdf));
-          },
-          child: Ink(
-            child: Container(
-              width: MediaQuery.of(context).size.height * 0.25,
-              alignment: Alignment.center,
-              child: yearX == '' && fullPath == ''
-                  ? Text(
-                      ' النموذج رقم ' + titleBtn,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                          color: Colors.white,
-                          fontSize: MediaQuery.of(context).size.height * 0.02,
-                          fontFamily: 'Kufi'),
-                    )
-                  : yearX == '' && fullPath != ''
-                      ? Column(
-                          children: [
-                            Text(
-                              ' النموذج رقم ' + titleBtn,
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                  color: Colors.white,
-                                  fontSize:
-                                      MediaQuery.of(context).size.height * 0.02,
-                                  fontFamily: 'Kufi'),
-                            ),
-                            Text(
-                              ' السنة الدراسية ' + annee,
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                  color: Colors.white,
-                                  fontSize:
-                                      MediaQuery.of(context).size.height * 0.02,
-                                  fontFamily: 'Kufi'),
-                            ),
-                            RichText(
-                              text: TextSpan(
-                                children: [
-                                  TextSpan(
-                                      text: ' التصحيح ',
-                                      style: TextStyle(
-                                          color: Colors.white,
-                                          fontSize: MediaQuery.of(context)
-                                                  .size
-                                                  .height *
-                                              0.02,
-                                          fontFamily: 'Kufi')),
-                                  withCorrection == true
-                                      ? WidgetSpan(
-                                          child: Icon(Icons.check, size: 20),
-                                        )
-                                      : WidgetSpan(
-                                          child: Icon(
-                                            Icons.cancel_rounded,
-                                            size: 20,
-                                            color: Colors.red,
-                                          ),
-                                        ),
-                                  TextSpan(
-                                      text: ' ا ',
-                                      style: TextStyle(
-                                          color: Colors.green[900],
-                                          fontSize: MediaQuery.of(context)
-                                                  .size
-                                                  .height *
-                                              0.01,
-                                          fontFamily: 'Kufi'))
-                                ],
-                              ),
-                            )
-                          ],
-                        )
-                      : Text(
-                          link,
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                              color: Colors.white,
-                              fontSize:
-                                  MediaQuery.of(context).size.height * 0.02,
-                              fontFamily: 'Kufi'),
-                        ),
-            ),
+    } catch (_) {}
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: GestureDetector(
+        onTap: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => viewpdf),
+          );
+        },
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(20),
+          child: Stack(
+            children: [
+              // Glass background
+              BackdropFilter(
+                filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+                child: Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(
+                      vertical: 18, horizontal: 20),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withOpacity(0.15),
+                    borderRadius: BorderRadius.circular(20),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.12),
+                        blurRadius: 12,
+                        offset: const Offset(0, 6),
+                      ),
+                    ],
+                  ),
+                  child: _buildContent(context, annee, withCorrection, link),
+                ),
+              ),
+              // Asymmetric glass border highlight
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: CustomPaint(
+                    painter: AsymmetricGlassBorderPainter(),
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
-        SizedBox(
-          height: 15,
-        ),
-      ],
+      ),
     );
   }
+
+  Widget _buildContent(
+      BuildContext context, String annee, bool withCorrection, String link) {
+    TextStyle baseStyle = const TextStyle(
+      fontFamily: 'Kufi',
+      fontSize: 16,
+      color: Colors.white,
+      fontWeight: FontWeight.w600,
+    );
+
+    // Clean up titleBtn (remove .pdf extension if present)
+    String cleanedTitle = titleBtn;
+    if (cleanedTitle.toLowerCase().contains('.pdf')) {
+      cleanedTitle = cleanedTitle.substring(0, cleanedTitle.toLowerCase().indexOf('.pdf'));
+    }
+
+    // Determine if we should show "Model X" or just the cleaned title
+    // (BEM subjects now pass the actual filename, others pass a numeric index)
+    bool isNumeric = int.tryParse(cleanedTitle) != null;
+    String displayTitle = isNumeric ? 'النموذج رقم $cleanedTitle' : cleanedTitle;
+
+    if (yearX.isEmpty && fullPath.isEmpty) {
+      return Text(
+        displayTitle,
+        textAlign: TextAlign.center,
+        style: baseStyle,
+      );
+    }
+
+    if (yearX.isEmpty && fullPath.isNotEmpty) {
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(displayTitle, style: baseStyle),
+          const SizedBox(height: 6),
+          Text('السنة الدراسية $annee',
+              style: baseStyle.copyWith(
+                color: Colors.white70,
+                fontWeight: FontWeight.w400,
+              )),
+          const SizedBox(height: 8),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text('التصحيح', style: baseStyle.copyWith(fontSize: 15)),
+              const SizedBox(width: 6),
+              Icon(
+                withCorrection
+                    ? CupertinoIcons.check_mark_circled_solid
+                    : CupertinoIcons.xmark_circle_fill,
+                size: 18,
+                color: withCorrection
+                    ? Colors.greenAccent
+                    : Colors.redAccent,
+              ),
+            ],
+          ),
+        ],
+      );
+    }
+
+    return Text(
+      displayTitle,
+      textAlign: TextAlign.center,
+      style: baseStyle,
+    );
+  }
+}
+
+/// Painter for asymmetric diagonal glass border
+class AsymmetricGlassBorderPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final radius = 20.0;
+    final rrect = RRect.fromRectAndRadius(
+      Offset.zero & size,
+      Radius.circular(radius),
+    );
+
+    // Paint the border along the edges
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2;
+
+    // Linear gradient from top-left (bright) → bottom-right (bright)
+    // top-right & bottom-left will be transparent
+    paint.shader = LinearGradient(
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+      colors: [
+        Colors.white.withOpacity(0.4), // top-left
+        Colors.white.withOpacity(0.0), // top-right
+        Colors.white.withOpacity(0.4), // bottom-right
+        Colors.white.withOpacity(0.0), // bottom-left
+      ],
+      stops: [0.0, 0.25, 0.75, 1.0],
+    ).createShader(Offset.zero & size);
+
+    canvas.drawRRect(rrect, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

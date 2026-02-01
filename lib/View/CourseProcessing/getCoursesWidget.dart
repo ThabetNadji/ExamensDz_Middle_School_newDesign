@@ -4,309 +4,376 @@ import 'package:flutter/material.dart';
 import 'package:myEduApp/View/Buttons/courseContentButton.dart';
 import 'package:myEduApp/View/Buttons/courseContentButtonMore.dart';
 import 'package:myEduApp/View/PDFreader/Viewpdf.dart';
-import 'MyItem.dart';
 
-class GetCoursesWidget {
-  //final Future<FirebaseApp> _initialization = Firebase.initializeApp();
-
+class GetCoursesWidget extends StatefulWidget {
   final String subject, years, tri, level, speciality, yearX;
-  GetCoursesWidget(this.subject, this.years, this.tri, this.level,
-      this.speciality, this.yearX);
 
-  // function_to_retrive_data_from_Firebse_Storage(Primer and Seconary level)
-  // ignore: non_constant_identifier_names
-  Future<ListResult> getListCourses_Pr_Se() {
-    var listUrl = FirebaseStorage.instance
-        .ref(level + '/' + years + '/' + subject + '/' + tri)
-        .listAll();
-    return listUrl;
+  const GetCoursesWidget({
+    Key? key,
+    required this.subject,
+    required this.years,
+    required this.tri,
+    required this.level,
+    required this.speciality,
+    required this.yearX,
+  }) : super(key: key);
+
+  @override
+  _GetCoursesWidgetState createState() => _GetCoursesWidgetState();
+}
+
+class _GetCoursesWidgetState extends State<GetCoursesWidget>
+    with TickerProviderStateMixin {
+  late AnimationController _animationController;
+  final List<Animation<double>> _fadeAnimations = [];
+  final List<Animation<Offset>> _slideAnimations = [];
+  
+  bool _homeworkExpanded = false;
+  bool _examsExpanded = false;
+  
+  // Cache futures to prevent rebuilding on setState
+  late Future<ListResult> _homeworkFuture;
+  late Future<ListResult> _examsFuture;
+  late Future<ListResult> _generalCoursesFuture;
+  late Future<ListResult> _endYearCoursesFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    _animationController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 800),
+    );
+    _setupAnimations();
+    _animationController.forward();
+    
+    // Initialize futures once
+    _homeworkFuture = _getHomework();
+    _examsFuture = _getExams();
+    _generalCoursesFuture = _getGeneralCourses();
+    _endYearCoursesFuture = _getEndYearCourses();
   }
 
-  // function_to_retrive_data_from_Firebse_Storage(Primer and Seconary level)
-  // ignore: non_constant_identifier_names
-  Future<ListResult> getListCourses_4_Se_dev() {
-    var listUrl = FirebaseStorage.instance
-        .ref(level + '/' + years + '/' + subject + '/' + tri + '/' + 'devoires')
-        .listAll();
-    return listUrl;
+  void _setupAnimations() {
+    for (int i = 0; i < 3; i++) {
+      final double start = i * 0.15;
+      final double end = (start + 0.5).clamp(0.0, 1.0);
+
+      _fadeAnimations.add(Tween<double>(begin: 0.0, end: 1.0).animate(
+        CurvedAnimation(
+          parent: _animationController,
+          curve: Interval(start, end, curve: Curves.easeOut),
+        ),
+      ));
+
+      _slideAnimations.add(Tween<Offset>(
+        begin: const Offset(0, 0.15),
+        end: Offset.zero,
+      ).animate(
+        CurvedAnimation(
+          parent: _animationController,
+          curve: Interval(start, end, curve: Curves.easeOutCubic),
+        ),
+      ));
+    }
   }
 
-  // function_to_retrive_data_from_Firebse_Storage(Primer and Seconary level)
-  // ignore: non_constant_identifier_names
-  Future<ListResult> getListCourses_4_Se_exam() {
-    var listUrl = FirebaseStorage.instance
-        .ref(level + '/' + years + '/' + subject + '/' + tri + '/' + 'examens')
-        .listAll();
-    return listUrl;
+  @override
+  void dispose() {
+    _animationController.dispose();
+    super.dispose();
   }
 
-  // function_to_retrive_data_from_Firebse_Storage(bem, 5eme)
-  // ignore: non_constant_identifier_names
-  Future<ListResult> getListCourses_Pr_Se_End() {
-    var listUrl = FirebaseStorage.instance
-        .ref(years + '/' + yearX + '/' + subject)
+  Future<ListResult> _getHomework() {
+    return FirebaseStorage.instance
+        .ref('${widget.level}/${widget.years}/${widget.subject}/${widget.tri}/devoires')
         .listAll();
-    return listUrl;
   }
 
-// Coeur1 de l'app
-  Widget getCourses() {
-    List<MyItem> _itemsDevoire = <MyItem>[];
-    List<MyItem> _itemsExamens = <MyItem>[];
-    int i = 0;
-    int j = 0;
-    //(years == '4' || years == '3' || years == '2' || years == '1') &&
-    if (tri != 'xmore') {
+  Future<ListResult> _getExams() {
+    return FirebaseStorage.instance
+        .ref('${widget.level}/${widget.years}/${widget.subject}/${widget.tri}/examens')
+        .listAll();
+  }
+
+  Future<ListResult> _getGeneralCourses() {
+    return FirebaseStorage.instance
+        .ref('${widget.level}/${widget.years}/${widget.subject}/${widget.tri}')
+        .listAll();
+  }
+
+  Future<ListResult> _getEndYearCourses() {
+    return FirebaseStorage.instance
+        .ref('${widget.years}/${widget.yearX}/${widget.subject}')
+        .listAll();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    // Use simple list for BEM (where yearX is present) or for specific trim types
+    if (widget.tri != 'xmore' && widget.yearX.isEmpty) {
       return Column(
         children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-            child: FutureBuilder<ListResult>(
-                future: getListCourses_4_Se_dev(),
-                builder: (BuildContext context, snapshot) {
-                  if (!snapshot.hasData || snapshot.data == null) {
-                    return Center(
-                      child: Text(
-                        '     Loading ... ',
-                        style: TextStyle(
-                            color: Colors.green, fontWeight: FontWeight.bold),
-                      ),
-                    );
-                  } else {
-                    _itemsDevoire.add(new MyItem(
-                        false,
-                        '   الفروض  ' +
-                            '(' +
-                            snapshot.data!.items.length.toString() +
-                            ')',
-                        Column(
-                          children: snapshot.data!.items.reversed.map((ref_) {
-                            //counter++;
-                            List<CourseContentButton> listUrlPDF4 =
-                                <CourseContentButton>[];
-                            i = i + 1;
-                            var pdfURL = ref_.getDownloadURL();
-                            listUrlPDF4.add(new CourseContentButton(
-                                new Viewpdf(pdfURL, i.toString(), tri,
-                                    level, years, subject, ref_.fullPath),
-                                i.toString(),
-                                '',
-                                ref_.fullPath));
-
-                            return (Column(children: listUrlPDF4));
-                          }).toList(),
-                        )));
-                  }
-
-                  return StatefulBuilder(
-                      builder: (BuildContext context, StateSetter setState) {
-                    return new ExpansionPanelList(
-                      expansionCallback: (int index, bool isExpanded) {
-                        setState(() {
-                          _itemsDevoire[index].isExpanded =
-                              !_itemsDevoire[index].isExpanded;
-                          print('call back is working ');
-                        });
-                      },
-                      children: _itemsDevoire.map((MyItem item) {
-                        return new ExpansionPanel(
-                            headerBuilder:
-                                (BuildContext context, bool isExpanded) {
-                              print('inside the ExpansionPanelList ');
-                              return new Container(
-                                padding: new EdgeInsets.all(5),
-                                child: new Center(
-                                  child: Text(
-                                    item.header,
-                                    style: new TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 15.0,
-                                      color: Colors.orange,
-                                      fontFamily: 'Kufi',
-                                    ),
-                                  ),
-                                ),
-                              );
-                            },
-                            body: item.body,
-                            isExpanded: item.isExpanded);
-                      }).toList(),
-                    );
-                  });
-                }),
+          FadeTransition(
+            opacity: _fadeAnimations[0],
+            child: SlideTransition(
+              position: _slideAnimations[0],
+              child: _buildExpandableSection(
+                context,
+                'الفروض',
+                CupertinoIcons.doc_text_fill,
+                _homeworkFuture,
+                _homeworkExpanded,
+                (expanded) => setState(() => _homeworkExpanded = expanded),
+                isDark,
+                0,
+              ),
+            ),
           ),
-          //SizedBox(height: 10),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-            child: FutureBuilder<ListResult>(
-                future: getListCourses_4_Se_exam(),
-                builder: (BuildContext context, snapshot) {
-                  if (!snapshot.hasData || snapshot.data == null) {
-                    return Center(
-                      child: CupertinoActivityIndicator(),
-                    );
-                  } else {
-                    _itemsExamens.add(new MyItem(
-                        false,
-                        '   الإختبارات  ' +
-                            '(' +
-                            snapshot.data!.items.length.toString() +
-                            ')',
-                        Column(
-                          children: snapshot.data!.items.reversed.map((ref_) {
-                            List<CourseContentButton> listUrlPDF4 =
-                                <CourseContentButton>[]; // must be in(the key)
-                            j = j + 1;
-                            var pdfURL = ref_.getDownloadURL();
-                            listUrlPDF4.add(new CourseContentButton(
-                                new Viewpdf(pdfURL, j.toString(), tri,
-                                    level, years, subject, ref_.fullPath),
-                                j.toString(),
-                                '',
-                                ref_.fullPath));
-
-                            //return (Text(ref_.fullPath.toString()));
-                            return (Column(children: listUrlPDF4));
-                          }).toList(),
-                        )));
-                  }
-
-                  return StatefulBuilder(
-                      builder: (BuildContext context, StateSetter setState) {
-                    return new ExpansionPanelList(
-                      expansionCallback: (int index, bool isExpanded) {
-                        setState(() {
-                          _itemsExamens[index].isExpanded =
-                              !_itemsExamens[index].isExpanded;
-                          print('call back is working ');
-                        });
-                      },
-                      children: _itemsExamens.map((MyItem item) {
-                        return new ExpansionPanel(
-                            //backgroundColor: Colors.black,
-                            headerBuilder:
-                                (BuildContext context, bool isExpanded) {
-                              print('inside the ExpansionPanelList ');
-                              return new Container(
-                                padding: new EdgeInsets.all(5),
-                                child: new Center(
-                                  child: Text(
-                                    item.header,
-                                    style: new TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 15.0,
-                                      color: Colors.orange,
-                                      fontFamily: 'Kufi',
-                                    ),
-                                  ),
-                                ),
-                              );
-                            },
-                            body: item.body,
-                            isExpanded: item.isExpanded);
-                      }).toList(),
-                    );
-                  });
-                }),
-          )
+          const SizedBox(height: 12),
+          FadeTransition(
+            opacity: _fadeAnimations[1],
+            child: SlideTransition(
+              position: _slideAnimations[1],
+              child: _buildExpandableSection(
+                context,
+                'الإختبارات',
+                CupertinoIcons.checkmark_seal_fill,
+                _examsFuture,
+                _examsExpanded,
+                (expanded) => setState(() => _examsExpanded = expanded),
+                isDark,
+                1,
+              ),
+            ),
+          ),
         ],
       );
     } else {
-      return FutureBuilder<ListResult>(
-        future: getListCourses_Pr_Se(),
-        builder: (BuildContext context, snapshot) {
-          if (!snapshot.hasData || snapshot.data == null) {
-            return Center(
-                child: Column(
-              children: [
-                SizedBox(
-                  height: 100,
-                ),
-                CupertinoActivityIndicator(),
-                //CircularProgressIndicator(),
-                SizedBox(
-                  height: 40,
-                ),
-                Text('... يتم العمل على جلب البيانات ',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                        fontFamily: 'Kufi',
-                        fontWeight: FontWeight.bold,
-                        fontSize: MediaQuery.of(context).size.width * 0.022,
-                        color: Colors.orange)),
-              ],
-            ));
-          } else {
-            return Column(
-              // ignore: non_constant_identifier_names
-              children: snapshot.data!.items.map((ref) {
-                List<CourseContentButton> listUrlPDF = <CourseContentButton>[];
-                List<CourseContentButtonMore> listUrlPDFMore =
-                    <CourseContentButtonMore>[];
-                var pdfURL = ref.getDownloadURL();
-                i++;
-                if (tri == 'xmore') {
-                  listUrlPDFMore.add(new CourseContentButtonMore(
-                      new Viewpdf(pdfURL, ref.fullPath, tri, level,
-                          years, subject, 'ref.fullPath'),
-                      ref.fullPath));
-                } else {
-                  listUrlPDF.add(new CourseContentButton(
-                      new Viewpdf(pdfURL, i.toString(), tri, level,
-                          years, subject, ref.fullPath),
-                      i.toString(),
-                      '',
-                      ''));
-                }
-                if (tri == 'xmore') {
-                  return (Column(children: listUrlPDFMore));
-                } else {
-                  return (Column(children: listUrlPDF));
-                }
-              }).toList(),
-            );
-          }
-        },
+      return FadeTransition(
+        opacity: _fadeAnimations[0],
+        child: SlideTransition(
+          position: _slideAnimations[0],
+          child: _buildSimpleList(context, isDark),
+        ),
       );
     }
   }
 
-  // Coeur2 de l'app
-  Widget getCoursesEnd() {
-    return Container(
-        child: new FutureBuilder<ListResult>(
-      future: getListCourses_Pr_Se_End(),
-      builder: (BuildContext context, snapshot) {
-        if (!snapshot.hasData || snapshot.data == null) {
-          return new Column(
-            children: [
-              Text('... الملفات غير متوفره الآن',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                      fontFamily: 'Kufi',
-                      fontWeight: FontWeight.bold,
-                      fontSize: MediaQuery.of(context).size.width * 0.042,
-                      color: Colors.orange))
+  Widget _buildExpandableSection(
+    BuildContext context,
+    String title,
+    IconData icon,
+    Future<ListResult> future,
+    bool isExpanded,
+    Function(bool) onToggle,
+    bool isDark,
+    int sectionIndex,
+  ) {
+    return FutureBuilder<ListResult>(
+      future: future,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return _buildLoadingCard(isDark);
+        }
+
+        if (!snapshot.hasData || snapshot.data!.items.isEmpty) {
+          return const SizedBox.shrink();
+        }
+
+        final items = snapshot.data!.items.reversed.toList();
+
+        return Container(
+          margin: const EdgeInsets.symmetric(horizontal: 8),
+          decoration: BoxDecoration(
+            color: isDark ? CupertinoColors.systemGrey6.darkColor : CupertinoColors.white,
+            borderRadius: BorderRadius.circular(16),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.06),
+                blurRadius: 12,
+                offset: const Offset(0, 4),
+              ),
             ],
-          );
-        } else {
-          return Column(
-            // ignore: non_constant_identifier_names
-            children: snapshot.data!.items.map((ref) {
-              List<CourseContentButton> listUrlPDF = <CourseContentButton>[];
-              var pdfURL = ref.getDownloadURL();
-              String fullPath = ref.fullPath;
-              listUrlPDF.add(new CourseContentButton(
-                  new Viewpdf(
-                      pdfURL, '', '', level, years, subject, ref.fullPath),
-                  fullPath,
-                  yearX,
-                  ''));
-              return (Column(children: listUrlPDF));
-            }).toList(),
+          ),
+          child: Column(
+            children: [
+              CupertinoButton(
+                padding: EdgeInsets.zero,
+                onPressed: () => onToggle(!isExpanded),
+                child: Container(
+                  padding: const EdgeInsets.all(16),
+                  child: Row(
+                    textDirection: TextDirection.rtl,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          color: CupertinoColors.activeBlue.withOpacity(0.12),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Icon(
+                          icon,
+                          color: CupertinoColors.activeBlue,
+                          size: 22,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          '$title (${items.length})',
+                          textAlign: TextAlign.right,
+                          style: TextStyle(
+                            fontFamily: 'DroidArabicKufi',
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                            color: isDark ? CupertinoColors.white : CupertinoColors.black,
+                          ),
+                        ),
+                      ),
+                      AnimatedRotation(
+                        turns: isExpanded ? 0.5 : 0,
+                        duration: const Duration(milliseconds: 300),
+                        curve: Curves.easeInOut,
+                        child: Icon(
+                          CupertinoIcons.chevron_down,
+                          color: CupertinoColors.systemGrey,
+                          size: 20,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              AnimatedCrossFade(
+                firstChild: const SizedBox.shrink(),
+                secondChild: Container(
+                  padding: const EdgeInsets.only(left: 12, right: 12, bottom: 12),
+                  child: Column(
+                    children: items.asMap().entries.map((entry) {
+                      int idx = entry.key + 1;
+                      Reference ref = entry.value;
+                      return _buildFileCard(
+                        context,
+                        idx,
+                        ref,
+                        isDark,
+                      );
+                    }).toList(),
+                  ),
+                ),
+                crossFadeState: isExpanded
+                    ? CrossFadeState.showSecond
+                    : CrossFadeState.showFirst,
+                duration: const Duration(milliseconds: 300),
+                sizeCurve: Curves.easeInOut,
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildFileCard(
+    BuildContext context,
+    int index,
+    Reference ref,
+    bool isDark,
+  ) {
+    return Container(
+      margin: const EdgeInsets.only(top: 8),
+      child: CourseContentButton(
+        Viewpdf(
+          ref.getDownloadURL(),
+          index.toString(),
+          widget.tri,
+          widget.level,
+          widget.years,
+          widget.subject,
+          ref.fullPath,
+        ),
+        widget.years == 'bem' ? ref.name : index.toString(),
+        '',
+        ref.fullPath,
+      ),
+    );
+  }
+
+  Widget _buildSimpleList(BuildContext context, bool isDark) {
+    final future = widget.yearX.isNotEmpty ? _endYearCoursesFuture : _generalCoursesFuture;
+
+    return FutureBuilder<ListResult>(
+      future: future,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return _buildLoadingCard(isDark);
+        }
+
+        if (!snapshot.hasData || snapshot.data!.items.isEmpty) {
+          return Center(
+            child: Padding(
+              padding: const EdgeInsets.all(40),
+              child: Text(
+                'لا توجد ملفات متاحة',
+                style: TextStyle(
+                  fontFamily: 'DroidArabicKufi',
+                  fontSize: 16,
+                  color: CupertinoColors.systemGrey,
+                ),
+              ),
+            ),
           );
         }
+
+        return Column(
+          children: snapshot.data!.items.asMap().entries.map((entry) {
+            int idx = entry.key + 1;
+            Reference ref = entry.value;
+            final pdfURL = ref.getDownloadURL();
+
+            return Container(
+              margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+              child: widget.tri == 'xmore'
+                  ? CourseContentButtonMore(
+                      Viewpdf(pdfURL, ref.fullPath, widget.tri, widget.level,
+                          widget.years, widget.subject, ref.fullPath),
+                      widget.years == 'bem' ? ref.name : ref.fullPath.split("/").last,
+                    )
+                  : CourseContentButton(
+                      Viewpdf(pdfURL, idx.toString(), widget.tri, widget.level,
+                          widget.years, widget.subject, ref.fullPath),
+                      widget.years == 'bem' ? ref.name : idx.toString(),
+                      '',
+                      '',
+                    ),
+            );
+          }).toList(),
+        );
       },
-    ));
+    );
+  }
+
+  Widget _buildLoadingCard(bool isDark) {
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 8),
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        color: isDark ? CupertinoColors.systemGrey6.darkColor : CupertinoColors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.04),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: const Center(
+        child: CupertinoActivityIndicator(radius: 12),
+      ),
+    );
   }
 }

@@ -57,7 +57,7 @@ class _nativeAdsState extends State<nativeAds> {
                 width: MediaQuery.of(context).size.width / 1.1,
                 child: AdWidget(ad: _ad!),
               )
-            : Center(child: Container(child: Text('No Ads To Load ...'))),
+            : Center(child: Container(child: Text(' '))), // no ads to load
       ],
     );
   }

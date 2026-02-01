@@ -1,3 +1,5 @@
+import 'dart:ui';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import '../PDFreader/Viewpdf.dart';
 
@@ -6,54 +8,111 @@ class CourseContentButtonMore extends StatelessWidget {
   final Viewpdf viewpdf;
   final String titleBtn;
 
-  CourseContentButtonMore(this.viewpdf, this.titleBtn);
+  const CourseContentButtonMore(this.viewpdf, this.titleBtn, {Key? key})
+      : super(key: key);
 
   @override
   Widget build(BuildContext context) {
     String link = '';
     try {
-      link = titleBtn.split("/")[4];
-      link = link.substring(0, link.indexOf('.pdf'));
+      link = titleBtn.split("/").last;
+      if (link.contains('.pdf')) {
+        link = link.substring(0, link.indexOf('.pdf'));
+      }
     } catch (e) {
       print(e);
     }
 
-    return Column(children: [
-      ElevatedButton(
-        style: ElevatedButton.styleFrom(
-          backgroundColor: Colors.green[900],
-          foregroundColor: const Color(0xFF63d471),
-        ),
-        onPressed: () {
-          /*try {
-            _interstitlaAds.interstitialAd.show();
-          } catch (ex) {
-            print('ads failed to load ...');
-          }*/
-          Navigator.push(context,
-              MaterialPageRoute(builder: (BuildContext context) => viewpdf));
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+      child: GestureDetector(
+        onTap: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => viewpdf),
+          );
         },
-        child: Ink(
-          child: Container(
-            width: MediaQuery.of(context).size.height * 0.25,
-            height: MediaQuery.of(context).size.height * 0.08,
-            alignment: Alignment.center,
-            child: Text(
-              link,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontFamily: 'Kufi',
-                color: Colors.white,
-                fontSize: MediaQuery.of(context).size.height * 0.015,
-                fontWeight: FontWeight.bold,
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(20),
+          child: Stack(
+            children: [
+              // Glass blur background
+              BackdropFilter(
+                filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+                child: Container(
+                  width: double.infinity,
+                  height: MediaQuery.of(context).size.height * 0.08,
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: Colors.white.withOpacity(0.15),
+                    borderRadius: BorderRadius.circular(20),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.12),
+                        blurRadius: 12,
+                        offset: const Offset(0, 6),
+                      ),
+                    ],
+                  ),
+                  child: Text(
+                    link,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontFamily: 'Kufi',
+                      color: Colors.white,
+                      fontSize: MediaQuery.of(context).size.height * 0.015,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
               ),
-            ),
+              // Asymmetric diagonal glass border
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: CustomPaint(
+                    painter: AsymmetricGlassBorderPainter(),
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       ),
-      SizedBox(
-        height: 15,
-      ),
-    ]);
+    );
   }
+}
+
+/// Painter for asymmetric diagonal glass border (top-left & bottom-right highlight)
+class AsymmetricGlassBorderPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final radius = 20.0;
+    final rrect = RRect.fromRectAndRadius(
+      Offset.zero & size,
+      Radius.circular(radius),
+    );
+
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2;
+
+    // Diagonal gradient for asymmetric corners
+    paint.shader = LinearGradient(
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+      colors: [
+        Colors.white.withOpacity(0.4), // top-left
+        Colors.white.withOpacity(0.0), // top-right
+        Colors.white.withOpacity(0.4), // bottom-right
+        Colors.white.withOpacity(0.0), // bottom-left
+      ],
+      stops: [0.0, 0.25, 0.75, 1.0],
+    ).createShader(Offset.zero & size);
+
+    canvas.drawRRect(rrect, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

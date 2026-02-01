@@ -20,26 +20,38 @@ class CustomButtonEmpty extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-        margin: EdgeInsets.all(8),
-        width: 130,
-        height: 45,
-        // ignore: deprecated_member_use
-        child: ElevatedButton.icon(
-          style: ElevatedButton.styleFrom(
-            backgroundColor: Colors.green[900],
-            foregroundColor: const Color(0xFF63d471),
-          ),
-          label: Text(
-            courseName,
-            style: TextStyle(color: Colors.white),
-          ),
-          icon: Icon(
-            icon,
-            color: Colors.white,
-          ),
-          onPressed: () {
-            _showAlert(context);
-          },
-        ));
+      margin: const EdgeInsets.all(8),
+      width: 140,
+      height: 50,
+      child: ElevatedButton(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: Colors.grey[300],
+          foregroundColor: Colors.grey[700],
+          elevation: 0,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(25)),
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+        ),
+        onPressed: () {
+          _showAlert(context);
+        },
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(icon, size: 18),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                courseName,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontFamily: 'DroidArabicKufi',
+                  fontSize: 12,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }

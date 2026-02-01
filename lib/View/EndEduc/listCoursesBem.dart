@@ -1,9 +1,13 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:myEduApp/View/main/devicesType.dart';
 import 'package:myEduApp/View/main/theme.dart';
 import 'package:provider/provider.dart';
-import '../Buttons/customButton.dart';
+import 'package:quickalert/models/quickalert_type.dart';
+import 'package:quickalert/widgets/quickalert_dialog.dart';
 import '../ad_helper/nativeAds.dart';
+import '../PrimerAndSecondray/AsymmetricGlassBorderPainter.dart';
+import '../EndEduc/showCoursesEnd.dart';
+import 'dart:ui';
 
 class listCoursesBem extends StatefulWidget {
   final String years, level;
@@ -12,14 +16,182 @@ class listCoursesBem extends StatefulWidget {
   _ListCoursesPrimerState createState() => _ListCoursesPrimerState();
 }
 
-class _ListCoursesPrimerState extends State<listCoursesBem> {
+class _ListCoursesPrimerState extends State<listCoursesBem>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _animationController;
+  final List<Animation<double>> _fadeAnimations = [];
+  final List<Animation<Offset>> _slideAnimations = [];
+
   String yearX = '';
-  // set ads
+
   @override
   void initState() {
-    // TODO: implement initState
-
     super.initState();
+    _animationController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1000),
+    );
+    _setupAnimations();
+  }
+
+  void _setupAnimations() {
+    for (int i = 0; i < 12; i++) {
+      final double start = i * 0.1;
+      final double end = (start + 0.6).clamp(0.0, 1.0);
+
+      _fadeAnimations.add(Tween<double>(begin: 0.0, end: 1.0).animate(
+        CurvedAnimation(
+          parent: _animationController,
+          curve: Interval(start, end, curve: Curves.easeOut),
+        ),
+      ));
+
+      _slideAnimations.add(Tween<Offset>(
+        begin: const Offset(0, 0.2),
+        end: Offset.zero,
+      ).animate(
+        CurvedAnimation(
+          parent: _animationController,
+          curve: Interval(start, end, curve: Curves.easeOutCubic),
+        ),
+      ));
+    }
+    _animationController.forward();
+  }
+
+  @override
+  void dispose() {
+    _animationController.dispose();
+    super.dispose();
+  }
+
+  void _showAlert2(BuildContext context) {
+    showGeneralDialog(
+      context: context,
+      barrierDismissible: true,
+      barrierLabel: '',
+      barrierColor: Colors.black54,
+      transitionDuration: const Duration(milliseconds: 300),
+      pageBuilder: (context, anim1, anim2) => const SizedBox(),
+      transitionBuilder: (context, anim1, anim2, child) {
+        final curve = Curves.easeOutBack.transform(anim1.value);
+        return Transform.scale(
+          scale: curve,
+          child: Opacity(
+            opacity: anim1.value,
+            child: AlertDialog(
+              backgroundColor: Colors.transparent,
+              contentPadding: EdgeInsets.zero,
+              content: ClipRRect(
+                borderRadius: BorderRadius.circular(28),
+                child: BackdropFilter(
+                  filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+                  child: Container(
+                    padding: const EdgeInsets.all(24),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.12),
+                      borderRadius: BorderRadius.circular(28),
+                      border: Border.all(
+                        color: Colors.white.withOpacity(0.15),
+                        width: 1.5,
+                      ),
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        // Icon Header
+                        Container(
+                          padding: const EdgeInsets.all(16),
+                          decoration: BoxDecoration(
+                            color: Colors.orange.withOpacity(0.15),
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Icon(
+                            Icons.calendar_month_rounded,
+                            color: Colors.orange,
+                            size: 44,
+                          ),
+                        ),
+                        const SizedBox(height: 20),
+                        // Title
+                        const Text(
+                          'تنبيه',
+                          style: TextStyle(
+                            fontFamily: 'DroidArabicKufi',
+                            fontSize: 20,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.white,
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        // Message
+                        const Text(
+                          'من فضلك، قم باختيار السنة الدراسية أولاً لعرض المواضيع الخاصة بها.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontFamily: 'DroidArabicKufi',
+                            fontSize: 14,
+                            color: Colors.white70,
+                            height: 1.6,
+                          ),
+                        ),
+                        const SizedBox(height: 28),
+                        // Button
+                        CupertinoButton(
+                          padding: EdgeInsets.zero,
+                          onPressed: () => Navigator.pop(context),
+                          child: Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.symmetric(vertical: 14),
+                            decoration: BoxDecoration(
+                              gradient: const LinearGradient(
+                                colors: [Colors.orange, Color(0xFFFF9800)],
+                              ),
+                              borderRadius: BorderRadius.circular(16),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.orange.withOpacity(0.35),
+                                  blurRadius: 15,
+                                  offset: const Offset(0, 6),
+                                ),
+                              ],
+                            ),
+                            child: const Text(
+                              'حسناً',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                fontFamily: 'DroidArabicKufi',
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  void _handleSubjectTap(BuildContext context, String courseName) {
+    if (yearX == '') {
+      _showAlert2(context);
+    } else {
+      Navigator.push(
+        context,
+        CupertinoPageRoute(
+          builder: (BuildContext context) =>
+              showCoursesEnd(courseName, widget.years, '', yearX),
+        ),
+      );
+    }
   }
 
   // and set ads
@@ -40,116 +212,157 @@ class _ListCoursesPrimerState extends State<listCoursesBem> {
   ];
   @override
   Widget build(BuildContext context) {
-    devicesType _devicesType = new devicesType();
-    String devType = _devicesType.getDeviceType(context);
-    return Consumer<ThemeProvider>(builder: (context, value, child) {
-      return MaterialApp(
-        theme: value.getTheme(),
-        home: Scaffold(
-          appBar: AppBar(
-            leading: InkWell(
-              onTap: () {
-                Navigator.pop(context);
-              },
-              child: Icon(
-                Icons.arrow_back_ios,
-                color: Colors.white,
+    if (_fadeAnimations.isEmpty) _setupAnimations();
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    final List<Map<String, dynamic>> subjects = [
+      {'name': 'لغة عربية', 'icon': Icons.auto_stories, 'color': CupertinoColors.systemBlue},
+      {'name': 'رياضيات', 'icon': Icons.calculate, 'color': CupertinoColors.systemOrange},
+      {'name': 'علوم الطبيعة', 'icon': Icons.biotech_sharp, 'color': CupertinoColors.systemGreen},
+      {'name': ' إسلامية', 'icon': Icons.brightness_low_outlined, 'color': CupertinoColors.systemYellow},
+      {'name': 'تربية مدنية', 'icon': Icons.account_balance_outlined, 'color': CupertinoColors.systemIndigo},
+      {'name': 'إجتماعيات', 'icon': Icons.explore, 'color': CupertinoColors.systemBrown},
+      {'name': 'فرنسية', 'icon': Icons.language, 'color': CupertinoColors.systemBlue},
+      {'name': 'إنجليزية', 'icon': Icons.g_translate_sharp, 'color': CupertinoColors.systemPink},
+      {'name': 'فيزياء', 'icon': Icons.science_outlined, 'color': CupertinoColors.systemPurple},
+    ];
+
+    return Consumer<ThemeProvider>(
+      builder: (context, theme, child) {
+        return CupertinoPageScaffold(
+          backgroundColor: const Color(0xFF1C1C1E),
+          navigationBar: CupertinoNavigationBar(
+            backgroundColor: CupertinoColors.black.withOpacity(0.8),
+            border: null,
+            middle: Text(
+              widget.years == 'bem' ? 'شهادة التعليم المتوسط' : widget.years,
+              style: const TextStyle(
+                fontFamily: 'DroidArabicKufi',
+                fontWeight: FontWeight.w600,
+                color: CupertinoColors.white,
+                decoration: TextDecoration.none,
               ),
             ),
-            centerTitle: true,
-            title: Text(
-              widget.years,
-              style: TextStyle(
-                  fontFamily: 'Kufi',
-                  fontSize: 15,
-                  fontWeight: FontWeight.bold),
-            ),
-            flexibleSpace: Container(
-              decoration: value.getTheme() == ThemeData.light().copyWith()
-                  ? BoxDecoration(
-                      gradient: LinearGradient(
-                          colors: [
-                            const Color(0xFF167F57),
-                            const Color(0xFF167F77),
-                            const Color(0xFF167F82),
-                            const Color(0xFF167F99)
-                            //add more colors for gradient
-                          ],
-                          begin:
-                              Alignment.topLeft, //begin of the gradient color
-                          end: Alignment.topRight, //end of the gradient color
-                          stops: [0, 0.2, 0.7, 0.8]),
+          ),
+          child: SafeArea(
+            child: CustomScrollView(
+              physics: const BouncingScrollPhysics(
+                parent: AlwaysScrollableScrollPhysics(),
+              ),
+              slivers: [
+                // Year Selection Header
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.all(20),
+                    child: _buildYearSelector(isDark),
+                  ),
+                ),
 
-                      borderRadius:
-                          BorderRadius.circular(0), //border corner radius
-                    )
-                  : BoxDecoration(
-                      gradient: LinearGradient(
-                          colors: [
-                            const Color(0x00000000),
-                            const Color(0x00000000),
-                            const Color(0x00000000),
-                            const Color(0x00000000)
-                            //add more colors for gradient
-                          ],
-                          begin:
-                              Alignment.topLeft, //begin of the gradient color
-                          end: Alignment.topRight, //end of the gradient color
-                          stops: [0, 0.2, 0.7, 0.8]),
-
-                      borderRadius:
-                          BorderRadius.circular(0), //border corner radius
+                // Subjects Grid (First 8 items)
+                SliverPadding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  sliver: SliverGrid(
+                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 2,
+                      crossAxisSpacing: 12,
+                      mainAxisSpacing: 12,
+                      childAspectRatio: 1.5,
                     ),
+                    delegate: SliverChildBuilderDelegate(
+                      (context, index) {
+                        final subject = subjects[index];
+                        return FadeTransition(
+                          opacity: _fadeAnimations[index % 12],
+                          child: SlideTransition(
+                            position: _slideAnimations[index % 12],
+                            child: _buildGlassSubjectCard(context, subject),
+                          ),
+                        );
+                      },
+                      childCount: subjects.length - 1,
+                    ),
+                  ),
+                ),
+
+                // Last Subject (Full Width)
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                    child: FadeTransition(
+                      opacity: _fadeAnimations[(subjects.length - 1) % 12],
+                      child: SlideTransition(
+                        position: _slideAnimations[(subjects.length - 1) % 12],
+                        child: SizedBox(
+                          height: (MediaQuery.of(context).size.width - 44) / 2 / 1.5,
+                          child: _buildGlassSubjectCard(context, subjects.last, centered: true),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+
+                const SliverToBoxAdapter(child: SizedBox(height: 32)),
+                const SliverToBoxAdapter(
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 20),
+                    child: nativeAds(),
+                  ),
+                ),
+                const SliverToBoxAdapter(child: SizedBox(height: 40)),
+              ],
             ),
           ),
-          body: SingleChildScrollView(
-            child: Column(
-              children: <Widget>[
-                SizedBox(
-                  //Use of SizedBox
-                  height: 10,
+        );
+      },
+    );
+  }
+
+  Widget _buildYearSelector(bool isDark) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(20),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+        child: Material(
+          type: MaterialType.transparency,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+          decoration: BoxDecoration(
+            color: Colors.white.withOpacity(0.08),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: Colors.white.withOpacity(0.1), width: 1),
+          ),
+          child: Row(
+            textDirection: TextDirection.rtl,
+            children: [
+              const Text(
+                'اختر السنة',
+                style: TextStyle(
+                  fontFamily: 'DroidArabicKufi',
+                  color: Colors.orange,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 14,
                 ),
-                devType == 'isPhone'
-                    ? Text(
-                        'شهادة التعليم المتوسط',
-                        style: new TextStyle(
-                            fontFamily: 'Kufi',
-                            fontSize: MediaQuery.of(context).size.width * 0.057,
-                            color: Colors.white,
-                            fontWeight: FontWeight.bold),
-                      )
-                    : Text(
-                        'شهادة التعليم المتوسط',
-                        style: new TextStyle(
-                            fontFamily: 'Kufi',
-                            fontSize: MediaQuery.of(context).size.width * 0.03,
-                            color: Colors.white,
-                            fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: DropdownButtonHideUnderline(
+                  child: DropdownButton<String>(
+                    dropdownColor: const Color(0xFF2C2C2E),
+                    borderRadius: BorderRadius.circular(16),
+                    icon: const Icon(
+                      Icons.unfold_more_rounded,
+                      color: Colors.orange,
+                      size: 20,
+                    ),
+                    value: yearX.isEmpty ? null : yearX,
+                    hint: const Text(
+                      'اختر السنة التعليمية',
+                      style: TextStyle(
+                        fontFamily: 'DroidArabicKufi',
+                        color: Colors.grey,
+                        fontSize: 13,
                       ),
-                SizedBox(
-                  height: 35, //Use of SizedBox
-                ),
-                Container(
-                  //Center Row contents vertically,
-                  child: new DropdownButton<String>(
-                    hint: Center(
-                      child: devType == 'isPhone'
-                          ? Text(
-                              'إختر السنة التي تريد عرض مواضيعها',
-                              style: TextStyle(
-                                  color: Colors.orange,
-                                  fontSize: MediaQuery.of(context).size.width *
-                                      0.037, //15
-                                  fontFamily: 'Kufi'),
-                            )
-                          : Text(
-                              'إختر السنة التي تريد عرض مواضيعها',
-                              style: TextStyle(
-                                  color: Colors.orange,
-                                  fontSize: MediaQuery.of(context).size.width *
-                                      0.01, //15
-                                  fontFamily: 'Kufi'),
-                            ),
+                      textAlign: TextAlign.right,
                     ),
                     onChanged: (String? newVal) {
                       setState(() {
@@ -157,115 +370,133 @@ class _ListCoursesPrimerState extends State<listCoursesBem> {
                       });
                     },
                     items: bemYears.map((String value) {
-                      return new DropdownMenuItem<String>(
+                      return DropdownMenuItem<String>(
                         value: value,
-                        child: new Text(value),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          children: [
+                            Text(
+                              value,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                                letterSpacing: 0.8,
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Container(
+                              width: 8,
+                              height: 8,
+                              decoration: BoxDecoration(
+                                color: Colors.orange.withOpacity(0.8),
+                                shape: BoxShape.circle,
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.orange.withOpacity(0.4),
+                                    blurRadius: 4,
+                                    spreadRadius: 1,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
                       );
                     }).toList(),
                   ),
                 ),
-
-                SizedBox(
-                  height: 5, //Use of SizedBox
-                ),
-                yearX == ''
-                    ? Text('')
-                    : devType == 'isPhone'
-                        ? Text(
-                            yearX + 'مواضيع شهادة التعليم المتوسط لسنة',
-                            style: TextStyle(
-                                color: Colors.green,
-                                fontSize: MediaQuery.of(context).size.width *
-                                    0.037, //13
-                                fontFamily: 'Kufi',
-                                fontWeight: FontWeight.bold),
-                          )
-                        : Text(
-                            yearX + 'مواضيع شهادة التعليم المتوسط لسنة',
-                            style: TextStyle(
-                                color: Colors.green,
-                                fontSize: MediaQuery.of(context).size.width *
-                                    0.02, //13
-                                fontFamily: 'Kufi',
-                                fontWeight: FontWeight.bold),
-                          ),
-                SizedBox(
-                  height: 25, //Use of SizedBox
-                ),
-                //Flexible( child:
-                Row(
-                  mainAxisAlignment: MainAxisAlignment
-                      .center, //Center Row contents horizontally,
-                  crossAxisAlignment: CrossAxisAlignment
-                      .center, //Center Row contents vertically,
-                  children: [
-                    CustomBTN('لغة عربية', Icons.auto_stories, widget.years,
-                        widget.level, '', yearX),
-                    CustomBTN('رياضيات', Icons.calculate, widget.years,
-                        widget.level, '', yearX),
-                  ],
-                ),
-                //),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment //
-                      .center, //Center Row contents horizontally,
-                  crossAxisAlignment: CrossAxisAlignment
-                      .center, //Center Row contents vertically,
-                  children: [
-                    CustomBTN('علوم الطبيعة', Icons.biotech_sharp, widget.years,
-                        widget.level, '', yearX),
-                    CustomBTN(' إسلامية', Icons.brightness_low_outlined,
-                        widget.years, widget.level, '', yearX),
-                  ],
-                ),
-
-                Row(
-                  mainAxisAlignment: MainAxisAlignment
-                      .center, //Center Row contents horizontally,
-                  crossAxisAlignment: CrossAxisAlignment
-                      .center, //Center Row contents vertically,
-                  children: [
-                    CustomBTN('تربية مدنية', Icons.account_balance_outlined,
-                        widget.years, widget.level, '', yearX),
-                  ],
-                ),
-
-                Row(
-                  mainAxisAlignment: MainAxisAlignment
-                      .center, //Center Row contents horizontally,
-                  crossAxisAlignment: CrossAxisAlignment
-                      .center, //Center Row contents vertically,
-                  children: [
-                    CustomBTN('إجتماعيات', Icons.explore, widget.years,
-                        widget.level, '', yearX),
-                    CustomBTN('فرنسية', Icons.language, widget.years,
-                        widget.level, '', yearX),
-                  ],
-                ),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment
-                      .center, //Center Row contents horizontally,
-                  crossAxisAlignment: CrossAxisAlignment
-                      .center, //Center Row contents vertically,
-                  children: [
-                    CustomBTN('إنجليزية', Icons.g_translate_sharp, widget.years,
-                        widget.level, '', yearX),
-                    CustomBTN('فيزياء', Icons.science_outlined, widget.years,
-                        widget.level, '', yearX),
-                  ],
-                ),
-
-                //Spacer(),
-                //Spacer(),
-                SizedBox(
-                  height: 20,
-                ),
-                new nativeAds(),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
-      );
-    });
+      ),
+    ),
+  );
+}
+
+  Widget _buildGlassSubjectCard(BuildContext context, Map<String, dynamic> subject, {bool centered = false}) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(20),
+      child: CupertinoButton(
+        padding: EdgeInsets.zero,
+        onPressed: () => _handleSubjectTap(context, subject['name']),
+        child: Stack(
+          children: [
+            // Glass background
+            BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+              child: Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: Colors.white.withOpacity(0.12),
+                  borderRadius: BorderRadius.circular(20),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.12),
+                      blurRadius: 12,
+                      offset: const Offset(0, 6),
+                    ),
+                  ],
+                ),
+                child: Row(
+                  textDirection: TextDirection.rtl,
+                  mainAxisAlignment: centered ? MainAxisAlignment.center : MainAxisAlignment.start,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: (subject['color'] as Color).withOpacity(0.15),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        subject['icon'],
+                        color: subject['color'],
+                        size: 24,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    centered 
+                    ? Text(
+                        subject['name'],
+                        style: const TextStyle(
+                          fontSize: 13,
+                          fontFamily: 'DroidArabicKufi',
+                          fontWeight: FontWeight.bold,
+                          color: CupertinoColors.white,
+                          decoration: TextDecoration.none,
+                          height: 1.2,
+                        ),
+                      )
+                    : Expanded(
+                      child: Text(
+                        subject['name'],
+                        textAlign: TextAlign.right,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          fontFamily: 'DroidArabicKufi',
+                          fontWeight: FontWeight.bold,
+                          color: CupertinoColors.white,
+                          decoration: TextDecoration.none,
+                          height: 1.2,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            // Border
+            Positioned.fill(
+              child: IgnorePointer(
+                child: CustomPaint(
+                  painter: AsymmetricGlassBorderPainter(radius: 20),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }

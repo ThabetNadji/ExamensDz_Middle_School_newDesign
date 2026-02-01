@@ -1,81 +1,93 @@
 import 'package:flutter/material.dart';
 
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+
 class probaAverage extends StatelessWidget {
+  const probaAverage({Key? key}) : super(key: key);
+
   @override
   Widget build(BuildContext context) {
-    // TODO: implement build
-    return Scaffold(
-      appBar: AppBar(
-        centerTitle: true,
-        title: Text(
-            'حساب النقاط اللازمة للحصول على معدل معين في شهادة التعليم المتوسط',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-                fontFamily: 'Kufi',
-                fontSize: 13,
-                color: Colors.white,
-                fontWeight: FontWeight.bold)),
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    return CupertinoPageScaffold(
+      backgroundColor: const Color(0xFF1C1C1E),
+      navigationBar: CupertinoNavigationBar(
+        middle: Text(
+          'توقعات المعدل',
+          style: TextStyle(
+            fontFamily: 'Kufi',
+            fontWeight: FontWeight.w600,
+            decoration: TextDecoration.none,
+            color: isDark ? CupertinoColors.white : CupertinoColors.black,
+          ),
+        ),
+        leading: CupertinoNavigationBarBackButton(
+          color: isDark ? CupertinoColors.white : CupertinoColors.black,
+          onPressed: () => Navigator.pop(context),
+        ),
+        backgroundColor: isDark ? CupertinoColors.black : const Color(0xFFF2F2F7).withOpacity(0.8),
       ),
-      body: SingleChildScrollView(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            SizedBox(
-              height: MediaQuery.of(context).size.height / 10,
-            ),
-            Container(
-                margin: const EdgeInsets.all(15.0),
-                width: MediaQuery.of(context).size.width / 1.2,
-                decoration: BoxDecoration(
-                    borderRadius: BorderRadius.all(Radius.circular(10)),
-                    color: Color.fromARGB(255, 39, 109, 75)),
-                child: Row(
-                  children: [
-                    Container(
-                      width: MediaQuery.of(context).size.width / 4.75,
-                      child: Icon(
-                        Icons.warning,
-                        size: MediaQuery.of(context).size.width / 8,
-                        color: Colors.red,
-                      ),
+      child: SafeArea(
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24.0),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                // Animated Icon or Premium Asset
+                Container(
+                  padding: const EdgeInsets.all(32),
+                  decoration: BoxDecoration(
+                    color: Colors.orange.withOpacity(0.1),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    CupertinoIcons.rocket_fill,
+                    size: 80,
+                    color: Colors.orange,
+                  ),
+                ),
+                const SizedBox(height: 32),
+                const Text(
+                  'قريباً جداً',
+                  style: TextStyle(
+                    fontFamily: 'Kufi',
+                    fontSize: 28,
+                    fontWeight: FontWeight.bold,
+                    decoration: TextDecoration.none,
+                    color: CupertinoColors.white,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  'هذه الميزة (حساب النقاط اللازمة للهدف) قيد التطوير حالياً وستكون متوفرة في التحديث القادم لتجربة أفضل.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontFamily: 'Kufi',
+                    fontSize: 16,
+                    color: isDark ? Colors.white70 : Colors.black54,
+                    height: 1.5,
+                    decoration: TextDecoration.none,
+                  ),
+                ),
+                const SizedBox(height: 40),
+                CupertinoButton(
+                  color: const Color(0xFF167F57),
+                  borderRadius: BorderRadius.circular(16),
+                  onPressed: () => Navigator.pop(context),
+                  child: const Text(
+                    'الرجوع',
+                    style: TextStyle(
+                      fontFamily: 'Kufi',
+                      fontWeight: FontWeight.bold,
+                      decoration: TextDecoration.none,
                     ),
-                    Container(
-                      width: MediaQuery.of(context).size.width / 1.75,
-                      child: Column(
-                        children: [
-                          SizedBox(
-                            height: MediaQuery.of(context).size.height / 25,
-                          ),
-                          Center(
-                            child: Text(
-                                'هذه الخاصية غير متوفرة الآن، سيتم إضافتها في النسخة القادمة من التطبيق',
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                    fontFamily: 'Kufi',
-                                    fontSize:
-                                        MediaQuery.of(context).size.height / 45,
-                                    color: Colors.orange,
-                                    fontWeight: FontWeight.bold)),
-                          ),
-                          Center(
-                            child: Text('(بالتوفيق في شهادة التعليم المتوسط) ',
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                    fontFamily: 'Kufi',
-                                    color: Colors.white,
-                                    fontSize:
-                                        MediaQuery.of(context).size.height / 65,
-                                    fontWeight: FontWeight.bold)),
-                          ),
-                          SizedBox(
-                            height: MediaQuery.of(context).size.height / 20,
-                          )
-                        ],
-                      ),
-                    )
-                  ],
-                ))
-          ],
+                  ),
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );

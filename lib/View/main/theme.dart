@@ -6,27 +6,72 @@ class ThemeProvider extends ChangeNotifier {
   //Typography defaultTypography;
   SharedPreferences? prefs;
   //ThemeData dark = ThemeData.dark().copyWith();
-  ThemeData light = ThemeData.light().copyWith();
+  ThemeData lightTheme = ThemeData(
+    brightness: Brightness.light,
+    primarySwatch: Colors.blue,
+    scaffoldBackgroundColor: const Color(0xFFF2F2F7), // iOS System Background
+    cardColor: Colors.white,
+    appBarTheme: const AppBarTheme(
+      backgroundColor: Color(0xFFF2F2F7),
+      elevation: 0,
+      centerTitle: true,
+      titleTextStyle: TextStyle(
+        color: Colors.black,
+        fontSize: 17,
+        fontWeight: FontWeight.w600,
+        fontFamily: 'DroidArabicKufi',
+      ),
+      iconTheme: IconThemeData(color: Colors.blue),
+    ),
+    elevatedButtonTheme: ElevatedButtonThemeData(
+      style: ElevatedButton.styleFrom(
+        elevation: 0,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      ),
+    ),
+    cardTheme: CardTheme(
+      elevation: 0,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      color: Colors.white,
+      margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
+    ),
+  );
 
   ThemeData darkTheme = ThemeData(
-    appBarTheme: AppBarTheme(
-      backgroundColor: Color.fromARGB(240, 29, 29, 29),
-    ),
-    expansionTileTheme: ExpansionTileThemeData(
-      backgroundColor: Color.fromARGB(255, 0, 0, 0),
-    ),
-    //primaryColorDark: Colors.black87,
-    cardColor: Color.fromARGB(240, 10, 10, 10), //   <------
-    scaffoldBackgroundColor: Color.fromARGB(255, 0, 0, 0),
-    primaryColor: Colors.black87,
     brightness: Brightness.dark,
-    highlightColor: Colors.white,
-    //backgroundColor: Colors.black54,
-    textSelectionTheme: TextSelectionThemeData(selectionColor: Colors.grey),
+    primarySwatch: Colors.blue,
+    scaffoldBackgroundColor: Colors.black, // iOS Secondary System Background
+    cardColor: const Color(0xFF1C1C1E), // iOS Secondary System Fill
+    appBarTheme: const AppBarTheme(
+      backgroundColor: Colors.black,
+      elevation: 0,
+      centerTitle: true,
+      titleTextStyle: TextStyle(
+        color: Colors.white,
+        fontSize: 17,
+        fontWeight: FontWeight.w600,
+        fontFamily: 'DroidArabicKufi',
+      ),
+      iconTheme: IconThemeData(color: Colors.blueAccent),
+    ),
+    elevatedButtonTheme: ElevatedButtonThemeData(
+      style: ElevatedButton.styleFrom(
+        elevation: 0,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      ),
+    ),
+    cardTheme: CardTheme(
+      elevation: 0,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      color: const Color(0xFF1C1C1E),
+      margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
+    ),
   );
 
   ThemeProvider(bool darkThemeOn) {
-    _selectedTheme = darkThemeOn ? darkTheme : light;
+    _selectedTheme = darkThemeOn ? darkTheme : lightTheme;
   }
 
   /*Future<void> swapTheme() async {
@@ -48,5 +93,5 @@ class ThemeProvider extends ChangeNotifier {
     notifyListeners();
   }*/
 
-  ThemeData getTheme() => _selectedTheme ?? light;
+  ThemeData getTheme() => _selectedTheme ?? lightTheme;
 }

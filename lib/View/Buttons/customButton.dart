@@ -31,46 +31,59 @@ class CustomBTN extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-        margin: EdgeInsets.all(8),
-        width: 130,
-        height: 45,
-        // ignore: deprecated_member_use
-        child: ElevatedButton.icon(
-          style: ElevatedButton.styleFrom(
-            backgroundColor: Colors.green[900],
-            foregroundColor: const Color(0xFF63d471),
-          ),
-          onPressed: () {
-            if (yearX == '' && years == 'bem') {
-              _showAlert2(context);
+      margin: const EdgeInsets.all(8),
+      width: 140,
+      height: 50,
+      child: ElevatedButton(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: Colors.blue,
+          foregroundColor: Colors.white,
+          elevation: 0,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(25)),
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+        ),
+        onPressed: () {
+          if (yearX == '' && years == 'bem') {
+            _showAlert2(context);
+          } else {
+            if (years == 'bem') {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (BuildContext context) =>
+                      showCoursesEnd(courseName, years, sp, yearX),
+                ),
+              );
             } else {
-              if (years == 'bem') {
-                Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                        builder: (BuildContext context) =>
-                            showCoursesEnd(courseName, years, sp, yearX)));
-              } else {
-                Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                        builder: (BuildContext context) =>
-                            ShowCourses(courseName, years, level, sp)));
-              }
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (BuildContext context) =>
+                      ShowCourses(courseName, years, level, sp),
+                ),
+              );
             }
-          },
-          label: Text(
-            courseName,
-            style: TextStyle(
-                color: Colors.white,
-                fontFamily: 'Kufi',
-                fontSize: 10,
-                fontWeight: FontWeight.bold),
-          ),
-          icon: Icon(
-            icon,
-            color: Colors.white,
-          ),
-        ));
+          }
+        },
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(icon, size: 18),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                courseName,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontFamily: 'DroidArabicKufi',
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }

@@ -1,21 +1,28 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'dart:ui';
 import 'package:get/get.dart';
 import 'package:myEduApp/Controller/GetConroller.dart';
-import 'package:quickalert/models/quickalert_type.dart';
-import 'package:quickalert/widgets/quickalert_dialog.dart';
 import '../../Services/averageCalculator.dart';
 import '../ad_helper/interstitialAds.dart';
 import '../ad_helper/nativeAds.dart';
 import 'subjectsToChoice.dart';
-import 'tableRow1.dart';
 
-// ignore: must_be_immutable
-class bemAverage extends GetView<GetController> {
-  //final GetController gc = Get.put(GetController());
-  final _formKey = new GlobalKey();
-  final arabController = new TextEditingController();
-  final mathController = new TextEditingController();
+class bemAverage extends StatefulWidget {
+  const bemAverage({Key? key}) : super(key: key);
+
+  @override
+  State<bemAverage> createState() => _bemAverageState();
+}
+
+class _bemAverageState extends State<bemAverage> with TickerProviderStateMixin {
+  final GetController gc = Get.put(GetController());
+  final _formKey = GlobalKey<FormState>();
+  
+  // Controllers
+  final arabController = TextEditingController();
+  final mathController = TextEditingController();
   final hestoController = TextEditingController();
   final scienceController = TextEditingController();
   final phyController = TextEditingController();
@@ -26,603 +33,462 @@ class bemAverage extends GetView<GetController> {
   final amzghController = TextEditingController();
   final sportController = TextEditingController();
   final artController = TextEditingController();
-  interstitlaAds _interstitlaAds = interstitlaAds();
 
+  final interstitlaAds _interstitialAds = interstitlaAds();
+  late AnimationController _listController;
+
+  @override
+  void initState() {
+    super.initState();
+    _listController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1000),
+    );
+    _listController.forward();
+  }
+
+  @override
+  void dispose() {
+    _listController.dispose();
+    arabController.dispose();
+    mathController.dispose();
+    hestoController.dispose();
+    scienceController.dispose();
+    phyController.dispose();
+    frController.dispose();
+    engController.dispose();
+    islmController.dispose();
+    civilController.dispose();
+    amzghController.dispose();
+    sportController.dispose();
+    artController.dispose();
+    super.dispose();
+  }
+
+  void _onBack() {
+    try {
+      _interstitialAds.interstitialAd?.show();
+    } catch (_) {}
+    Navigator.pop(context);
+  }
+
+  @override
   Widget build(BuildContext context) {
-    averageCalculator _averageCalculator = new averageCalculator();
-    bool somethingWrong = false;
-    // go back button override
-    return PopScope(
-        canPop: false,
-        onPopInvoked: (didPop) async {
-          if (didPop) return;
-          try {
-            _interstitlaAds.interstitialAd?.show();
-          } catch (ex) {
-            print('ops...');
-            print('something went wrong, ads faild to load ...?');
-          }
-          Navigator.pop(context);
-        },
-        child: Scaffold(
-          appBar: AppBar(
-              centerTitle: true,
-              title: Text(' BEM  حساب معدل   ',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                      color: Colors.white,
-                      fontFamily: 'Kufi',
-                      fontSize: 15,
-                      fontWeight: FontWeight.bold)),
-              leading: InkWell(
-                onTap: () {
-                  try {
-                    _interstitlaAds.interstitialAd?.show();
-                  } catch (ex) {
-                    print('ops...');
-                    print('something weng wrong, ads faild to load ...?');
-                  }
-                  Navigator.pop(context);
-                },
-                child: Icon(
-                  Icons.arrow_back_ios,
-                  color: Colors.white,
-                ),
-              )),
-          body: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-            child: Center(
-                child: SingleChildScrollView(
-              child: Column(children: [
-                // parameter checkbox  // checked button
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    return CupertinoPageScaffold(
+      backgroundColor: const Color(0xFF1C1C1E),
+      navigationBar: CupertinoNavigationBar(
+        middle: Text(
+          'حساب معدل BEM',
+          style: TextStyle(
+            fontFamily: 'Kufi',
+            fontWeight: FontWeight.w600,
+            color: isDark ? CupertinoColors.white : CupertinoColors.black,
+            decoration: TextDecoration.none,
+          ),
+        ),
+        leading: CupertinoNavigationBarBackButton(
+          color: isDark ? CupertinoColors.white : CupertinoColors.black,
+          onPressed: _onBack,
+        ),
+        backgroundColor: isDark ? CupertinoColors.black : const Color(0xFFF2F2F7).withOpacity(0.8),
+      ),
+      child: SafeArea(
+        child: SingleChildScrollView(
+          physics: const BouncingScrollPhysics(),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Column(
+              children: [
+                const SizedBox(height: 16),
+                // Selection area
                 Container(
-                    margin: const EdgeInsets.symmetric(
-                        vertical: 00.0, horizontal: 10.00),
-                    height: MediaQuery.of(context).size.height / 10.5,
-                    child: subjectToChoise()),
-                SizedBox(
-                  height: 10,
+                  height: 80,
+                  decoration: BoxDecoration(
+                    color: isDark ? CupertinoColors.systemGrey6.darkColor : Colors.white,
+                    borderRadius: BorderRadius.circular(35),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.05),
+                        blurRadius: 10,
+                        offset: const Offset(0, 4),
+                      )
+                    ],
+                  ),
+                  child: subjectToChoise(),
                 ),
-                new nativeAds(),
-                SizedBox(
-                  height: 20,
-                ),
-                // note, coe and result
-                Table(
-                  border: TableBorder(
-                      horizontalInside: BorderSide(
-                          width: 1,
-                          color: Colors.green,
-                          style: BorderStyle.solid)),
-                  columnWidths: const <int, TableColumnWidth>{
-                    0: FlexColumnWidth(),
-                    1: FlexColumnWidth(),
-                    2: FixedColumnWidth(64),
-                  },
-                  defaultVerticalAlignment: TableCellVerticalAlignment.middle,
-                  children: <TableRow>[
-                    TableRow(
-                      children: <Widget>[
-                        Container(
-                          color: Colors.green,
-                          width: MediaQuery.of(context).size.width / 3,
-                          height: MediaQuery.of(context).size.height / 25,
-                          child: Text('المادة',
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                  fontFamily: 'Kufi',
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.bold)),
-                        ),
-                        Container(
-                          color: Colors.green,
-                          width: MediaQuery.of(context).size.width / 3,
-                          height: MediaQuery.of(context).size.height / 25,
-                          child: Text('العلامة',
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                  fontFamily: 'Kufi',
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.bold)),
-                        ),
-                        Container(
-                          color: Colors.green,
-                          width: MediaQuery.of(context).size.width / 3,
-                          height: MediaQuery.of(context).size.height / 25,
-                          child: Text('المعامل',
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                  fontFamily: 'Kufi',
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.bold)),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-                // textField table (main table)
+                const SizedBox(height: 16),
+                const nativeAds(),
+                const SizedBox(height: 16),
+                
+                // Form
                 Form(
-                    //key: _formKey,
-                    child: Column(
-                  children: [
-                    Table(
-                      border: TableBorder(
-                          /*horizontalInside: BorderSide(
-                      width: 1,
-                      color: Colors.orange,
-                      style: BorderStyle.solid)*/
-                          ),
-                      columnWidths: const <int, TableColumnWidth>{
-                        0: FlexColumnWidth(),
-                        1: FlexColumnWidth(),
-                        2: FixedColumnWidth(64),
-                      },
-                      defaultVerticalAlignment:
-                          TableCellVerticalAlignment.middle,
-                      children: <TableRow>[
-                        TableRow(children: <Widget>[
-                          tableRowOne('  لغة عربية  ', Icons.auto_stories),
-                          TextFormField(
-                            keyboardType:
-                                TextInputType.numberWithOptions(decimal: true),
-                            inputFormatters: [
-                              CustomRangeTextInputFormatter(),
-                            ],
-                            controller: arabController,
-                            textAlign: TextAlign.center,
-                            cursorColor: Colors.green,
-                            //keyboardType: TextInputType.number,
-                            decoration: InputDecoration(
-                              hintText: '... /20',
-                              focusedBorder: UnderlineInputBorder(
-                                borderSide: BorderSide(color: Colors.green),
-                              ),
-                              enabledBorder: UnderlineInputBorder(
-                                borderSide: BorderSide(color: Colors.orange),
-                              ),
-                              border: UnderlineInputBorder(),
-                            ),
-                          ),
-                          tableRowThree('5'),
-                        ]),
-                        TableRow(children: <Widget>[
-                          tableRowOne('  رياضيات  ', Icons.calculate),
-                          TextFormField(
-                            inputFormatters: [
-                              CustomRangeTextInputFormatter(),
-                            ],
-                            controller: mathController,
-                            textAlign: TextAlign.center,
-                            keyboardType: TextInputType.number,
-                            cursorColor: Colors.green,
-                            decoration: InputDecoration(
-                              hintText: '... /20',
-                              focusedBorder: UnderlineInputBorder(
-                                borderSide: BorderSide(color: Colors.green),
-                              ),
-                              enabledBorder: UnderlineInputBorder(
-                                borderSide: BorderSide(color: Colors.orange),
-                              ),
-                              border: UnderlineInputBorder(),
-                            ),
-                          ), // textField
-                          tableRowThree('4'),
-                        ]),
-                        TableRow(children: <Widget>[
-                          tableRowOne('  إجتماعيات  ', Icons.explore),
-                          TextFormField(
-                            inputFormatters: [
-                              CustomRangeTextInputFormatter(),
-                            ],
-                            controller: hestoController,
-                            textAlign: TextAlign.center,
-                            keyboardType: TextInputType.number,
-                            cursorColor: Colors.green,
-                            decoration: InputDecoration(
-                              hintText: '... /20',
-                              focusedBorder: UnderlineInputBorder(
-                                borderSide: BorderSide(color: Colors.green),
-                              ),
-                              enabledBorder: UnderlineInputBorder(
-                                borderSide: BorderSide(color: Colors.orange),
-                              ),
-                              border: UnderlineInputBorder(),
-                            ),
-                          ),
-                          tableRowThree('3'),
-                        ]),
-                        TableRow(children: <Widget>[
-                          tableRowOne('  علوم طبيعية  ', Icons.biotech_sharp),
-                          TextFormField(
-                            inputFormatters: [
-                              CustomRangeTextInputFormatter(),
-                            ],
-                            controller: scienceController,
-                            textAlign: TextAlign.center,
-                            keyboardType: TextInputType.number,
-                            cursorColor: Colors.green,
-                            decoration: InputDecoration(
-                              hintText: '... /20',
-                              focusedBorder: UnderlineInputBorder(
-                                borderSide: BorderSide(color: Colors.green),
-                              ),
-                              enabledBorder: UnderlineInputBorder(
-                                borderSide: BorderSide(color: Colors.orange),
-                              ),
-                              border: UnderlineInputBorder(),
-                            ),
-                          ),
-                          tableRowThree('2'),
-                        ]),
-                        TableRow(children: <Widget>[
-                          tableRowOne('  فيزياء  ', Icons.science_outlined),
-                          TextFormField(
-                            inputFormatters: [
-                              CustomRangeTextInputFormatter(),
-                            ],
-                            controller: phyController,
-                            textAlign: TextAlign.center,
-                            keyboardType: TextInputType.number,
-                            cursorColor: Colors.green,
-                            decoration: InputDecoration(
-                              hintText: '... /20',
-                              focusedBorder: UnderlineInputBorder(
-                                borderSide: BorderSide(color: Colors.green),
-                              ),
-                              enabledBorder: UnderlineInputBorder(
-                                borderSide: BorderSide(color: Colors.orange),
-                              ),
-                              border: UnderlineInputBorder(),
-                            ),
-                          ),
-                          tableRowThree('2'),
-                        ]),
-                        TableRow(children: <Widget>[
-                          tableRowOne('  فرنسية  ', Icons.language),
-                          TextFormField(
-                            inputFormatters: [
-                              CustomRangeTextInputFormatter(),
-                            ],
-                            controller: frController,
-                            textAlign: TextAlign.center,
-                            cursorColor: Colors.green,
-                            keyboardType: TextInputType.number,
-                            decoration: InputDecoration(
-                              hintText: '... /20',
-                              focusedBorder: UnderlineInputBorder(
-                                borderSide: BorderSide(color: Colors.green),
-                              ),
-                              enabledBorder: UnderlineInputBorder(
-                                borderSide: BorderSide(color: Colors.orange),
-                              ),
-                              border: UnderlineInputBorder(),
-                            ),
-                          ),
-                          tableRowThree('3'),
-                        ]),
-                        TableRow(children: <Widget>[
-                          tableRowOne('  إنجليزية  ', Icons.g_translate_sharp),
-                          TextFormField(
-                            inputFormatters: [
-                              CustomRangeTextInputFormatter(),
-                            ],
-                            controller: engController,
-                            textAlign: TextAlign.center,
-                            cursorColor: Colors.green,
-                            keyboardType: TextInputType.number,
-                            decoration: InputDecoration(
-                              hintText: '... /20',
-                              focusedBorder: UnderlineInputBorder(
-                                borderSide: BorderSide(color: Colors.green),
-                              ),
-                              enabledBorder: UnderlineInputBorder(
-                                borderSide: BorderSide(color: Colors.orange),
-                              ),
-                              border: UnderlineInputBorder(),
-                            ),
-                          ),
-                          tableRowThree('2'),
-                        ]),
-                        TableRow(children: <Widget>[
-                          tableRowOne(
-                              '  إسلامية  ', Icons.brightness_low_outlined),
-                          TextFormField(
-                            inputFormatters: [
-                              CustomRangeTextInputFormatter(),
-                            ],
-                            controller: islmController,
-                            textAlign: TextAlign.center,
-                            cursorColor: Colors.green,
-                            keyboardType: TextInputType.number,
-                            decoration: InputDecoration(
-                              hintText: '... /20',
-                              focusedBorder: UnderlineInputBorder(
-                                borderSide: BorderSide(color: Colors.green),
-                              ),
-                              enabledBorder: UnderlineInputBorder(
-                                borderSide: BorderSide(color: Colors.orange),
-                              ),
-                              border: UnderlineInputBorder(),
-                            ),
-                          ),
-                          tableRowThree('2'),
-                        ]),
-                        TableRow(children: <Widget>[
-                          tableRowOne('  تربية مدنية  ',
-                              Icons.account_balance_outlined),
-                          TextFormField(
-                            inputFormatters: [
-                              CustomRangeTextInputFormatter(),
-                            ],
-                            controller: civilController,
-                            textAlign: TextAlign.center,
-                            cursorColor: Colors.green,
-                            keyboardType: TextInputType.number,
-                            decoration: InputDecoration(
-                              hintText: '... /20',
-                              focusedBorder: UnderlineInputBorder(
-                                borderSide: BorderSide(color: Colors.green),
-                              ),
-                              enabledBorder: UnderlineInputBorder(
-                                borderSide: BorderSide(color: Colors.orange),
-                              ),
-                              border: UnderlineInputBorder(),
-                            ),
-                          ),
-                          tableRowThree('1'),
-                        ]),
-                        TableRow(children: <Widget>[
-                          tableRowOne('  لغة أمازيغية  ',
-                              Icons.admin_panel_settings_sharp),
-                          GetBuilder<GetController>(
-                              init: GetController(),
-                              builder: (gc) => TextFormField(
-                                    inputFormatters: [
-                                      CustomRangeTextInputFormatter(),
-                                    ],
-                                    controller: amzghController,
-                                    enabled: gc.isCheckedAmazighe,
-                                    keyboardType: TextInputType.number,
-                                    textAlign: TextAlign.center,
-                                    cursorColor: Colors.green,
-                                    decoration: InputDecoration(
-                                      hintText: gc.isCheckedAmazighe == false
-                                          ? 'غير محتسب'
-                                          : '... /20',
-                                      focusedBorder: UnderlineInputBorder(
-                                        borderSide:
-                                            BorderSide(color: Colors.green),
-                                      ),
-                                      enabledBorder: UnderlineInputBorder(
-                                        borderSide:
-                                            BorderSide(color: Colors.orange),
-                                      ),
-                                      border: UnderlineInputBorder(),
-                                    ),
-                                  )),
-                          tableRowThree('2'),
-                        ]),
-                        TableRow(children: <Widget>[
-                          tableRowOne('  تربية بدنية  ', Icons.sports_score),
-                          GetBuilder<GetController>(
-                              init: GetController(),
-                              builder: (gc) => TextFormField(
-                                    inputFormatters: [
-                                      CustomRangeTextInputFormatter(),
-                                    ],
-                                    controller: sportController,
-                                    enabled: gc.isCheckedSport,
-                                    textAlign: TextAlign.center,
-                                    keyboardType: TextInputType.number,
-                                    cursorColor: Colors.green,
-                                    decoration: InputDecoration(
-                                      hintText: gc.isCheckedSport == false
-                                          ? 'غير محتسب'
-                                          : '... /20',
-                                      focusedBorder: UnderlineInputBorder(
-                                        borderSide:
-                                            BorderSide(color: Colors.green),
-                                      ),
-                                      enabledBorder: UnderlineInputBorder(
-                                        borderSide:
-                                            BorderSide(color: Colors.orange),
-                                      ),
-                                      border: UnderlineInputBorder(),
-                                    ),
-                                  )),
-                          tableRowThree('1'),
-                        ]),
-                        TableRow(children: <Widget>[
-                          tableRowOne('  تربية فنية   ', Icons.art_track),
-                          GetBuilder<GetController>(
-                              init: GetController(),
-                              builder: (gc) => TextFormField(
-                                    inputFormatters: [
-                                      CustomRangeTextInputFormatter(),
-                                    ],
-                                    controller: artController,
-                                    enabled: gc.isCheckedArt,
-                                    keyboardType: TextInputType.number,
-                                    textAlign: TextAlign.center,
-                                    cursorColor: Colors.green,
-                                    decoration: InputDecoration(
-                                      hintText: gc.isCheckedArt == false
-                                          ? 'غير محتسب'
-                                          : '... /20',
-                                      focusedBorder: UnderlineInputBorder(
-                                        borderSide:
-                                            BorderSide(color: Colors.green),
-                                      ),
-                                      enabledBorder: UnderlineInputBorder(
-                                        borderSide:
-                                            BorderSide(color: Colors.orange),
-                                      ),
-                                      border: UnderlineInputBorder(),
-                                    ),
-                                  )),
-                          tableRowThree('/'),
-                        ])
-                      ],
-                    ),
-                    SizedBox(
-                      height: 25,
-                    ),
-                    // OK button (calculation)
-                    Container(
-                      decoration: BoxDecoration(
-                          border: Border(
-                              bottom: BorderSide(
-                        color: Colors.green,
-                        width: 1.0, // Underline thickness
-                      ))),
-                      width: MediaQuery.of(context).size.width / 6,
-                      height: MediaQuery.of(context).size.height / 20,
-                      child: InkWell(
-                        onTap: () {
-                          String _arabController =
-                              arabController.text.toString();
-                          double _arabController_ =
-                              double.tryParse(_arabController) ?? 0.0;
-
-                          String _mathController =
-                              mathController.text.toString();
-
-                          double _mathController_ =
-                              double.tryParse(_mathController) ?? 0.0;
-
-                          String _hestoController =
-                              hestoController.text.toString();
-                          double _hestoController_ =
-                              double.tryParse(_hestoController) ?? 0.0;
-
-                          String _scienceController =
-                              scienceController.text.toString();
-                          double _scienceController_ =
-                              double.tryParse(_scienceController) ?? 0.0;
-
-                          String _phyController = phyController.text.toString();
-                          double _phyController_ =
-                              double.tryParse(_phyController) ?? 0.0;
-
-                          String _islmController =
-                              islmController.text.toString();
-                          double _islmController_ =
-                              double.tryParse(_islmController) ?? 0.0;
-
-                          String _civilController =
-                              civilController.text.toString();
-                          double _civilController_ =
-                              double.tryParse(_civilController) ?? 0.0;
-
-                          String _engController = engController.text.toString();
-                          double _engController_ =
-                              double.tryParse(_engController) ?? 0.0;
-
-                          String _frController = frController.text.toString();
-                          double _frController_ =
-                              double.tryParse(_frController) ?? 0.0;
-
-                          String _sportController =
-                              sportController.text.toString();
-                          double _sportController_ =
-                              double.tryParse(_sportController) ?? 0.0;
-
-                          String _artController = artController.text.toString();
-                          double _artController_ =
-                              double.tryParse(_artController) ?? 0.0;
-
-                          String _amzghController =
-                              amzghController.text.toString();
-                          double _amzghController_ =
-                              double.tryParse(_amzghController) ?? 0.0;
-                          // test here
-                          double average = 0;
-                          try {
-                            average = _averageCalculator.averageCalculator_(
-                                _arabController_,
-                                _mathController_,
-                                _hestoController_,
-                                _scienceController_,
-                                _phyController_,
-                                _islmController_,
-                                _civilController_,
-                                _engController_,
-                                _frController_,
-                                _sportController_,
-                                _artController_,
-                                _amzghController_);
-                          } catch (e) {
-                            somethingWrong = true;
-                            QuickAlert.show(
-                                customAsset: 'assets/images/error_message.png',
-                                context: context,
-                                type: QuickAlertType.error,
-                                titleColor: Colors.red,
-                                text:
-                                    'جميع العلامات يجب أن تكون بين  0 و  20 - \n تأكد من إدخال علامات جميع  المواد -',
-                                confirmBtnText: 'OK',
-                                backgroundColor: Colors.white60,
-                                confirmBtnColor:
-                                    Color.fromARGB(255, 242, 19, 3));
-                          }
-                          if (!somethingWrong) {
-                            (double.tryParse(average.toStringAsFixed(2)) ?? 0.0) >= 10.00
-                                ? QuickAlert.show(
-                                    context: context,
-                                    type: QuickAlertType.success,
-                                    //titleColor: Colors.red,
-                                    textColor: Color.fromARGB(255, 2, 130, 7),
-                                    title: 'معدل شهادة التعليم المتوسط',
-                                    text: average.toStringAsFixed(2) +
-                                        '\n ناجح، ألف مبروك ',
-                                    confirmBtnText: 'OK',
-                                    backgroundColor: Colors.white60,
-                                    confirmBtnColor:
-                                        Color.fromARGB(255, 2, 130, 7))
-                                : QuickAlert.show(
-                                    customAsset:
-                                        'assets/images/error_message.png',
-                                    context: context,
-                                    type: QuickAlertType.success,
-                                    //titleColor: Color.fromARGB(255, 0, 110, 4),
-                                    title: 'معدل شهادة التعليم المتوسط',
-                                    textColor: Color.fromARGB(255, 246, 19, 3),
-                                    text: average.toStringAsFixed(2) +
-                                        '\n راسب حظ أوفر في المرة القادمة ',
-                                    confirmBtnText: 'OK',
-                                    backgroundColor: Colors.white60,
-                                    confirmBtnColor:
-                                        Color.fromARGB(255, 246, 19, 3));
-                          }
-                        },
-                        child: Ink(
-                          child: Container(
-                              width: MediaQuery.of(context).size.width * 0.15,
-                              height: MediaQuery.of(context).size.height * 0.15,
-                              alignment: Alignment.center,
-                              child: Text(
-                                'OK  ',
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                    color: Colors.green,
-                                    fontSize:
-                                        MediaQuery.of(context).size.width *
-                                            0.05,
-                                    fontWeight: FontWeight.bold,
-                                    fontFamily: 'Kufi'),
-                              )),
+                  key: _formKey,
+                  child: Column(
+                    children: [
+                      _buildAnimatedCard(0, 'لغة عربية', Icons.auto_stories, arabController, '5'),
+                      _buildAnimatedCard(1, 'رياضيات', Icons.calculate, mathController, '4'),
+                      _buildAnimatedCard(2, 'إجتماعيات', Icons.explore, hestoController, '3'),
+                      _buildAnimatedCard(3, 'علوم طبيعية', Icons.biotech_sharp, scienceController, '2'),
+                      _buildAnimatedCard(4, 'فيزياء', Icons.science_outlined, phyController, '2'),
+                      _buildAnimatedCard(5, 'فرنسية', Icons.language, frController, '3'),
+                      _buildAnimatedCard(6, 'إنجليزية', Icons.g_translate_sharp, engController, '2'),
+                      _buildAnimatedCard(7, 'إسلامية', Icons.brightness_low_outlined, islmController, '2'),
+                      _buildAnimatedCard(8, 'تربية مدنية', Icons.account_balance_outlined, civilController, '1'),
+                      
+                      // Optional subjects
+                      GetBuilder<GetController>(
+                        builder: (gc) => Visibility(
+                          visible: gc.isCheckedAmazighe,
+                          child: _buildAnimatedCard(9, 'لغة أمازيغية', Icons.admin_panel_settings_sharp, amzghController, '2'),
                         ),
                       ),
-                    ),
-                    SizedBox(
-                      height: 25,
-                    ),
-                  ],
-                )),
-              ]),
-            )),
+                      GetBuilder<GetController>(
+                        builder: (gc) => Visibility(
+                          visible: gc.isCheckedSport,
+                          child: _buildAnimatedCard(10, 'تربية بدنية', Icons.sports_score, sportController, '1'),
+                        ),
+                      ),
+                      GetBuilder<GetController>(
+                        builder: (gc) => Visibility(
+                          visible: gc.isCheckedArt,
+                          child: _buildAnimatedCard(11, 'تربية فنية', Icons.art_track, artController, '1'),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                
+                const SizedBox(height: 32),
+                
+                // Calculate Button
+                _buildCalculateButton(),
+                
+                const SizedBox(height: 48),
+              ],
+            ),
           ),
-        ));
+        ),
+      ),
+    );
+  }
+
+  Widget _buildAnimatedCard(int index, String name, IconData icon, TextEditingController controller, String coe) {
+    return AnimatedBuilder(
+      animation: _listController,
+      builder: (context, child) {
+        final double animationStart = index * 0.05;
+        final double animationEnd = (animationStart + 0.4).clamp(0.0, 1.0);
+        final Animation<double> animation = CurvedAnimation(
+          parent: _listController,
+          curve: Interval(animationStart, animationEnd, curve: Curves.easeOutCubic),
+        );
+
+        return Opacity(
+          opacity: animation.value,
+          child: Transform.translate(
+            offset: Offset(0, 30 * (1 - animation.value)),
+            child: child,
+          ),
+        );
+      },
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 12),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(20),
+          child: Stack(
+            children: [
+              // Glass blur background
+              BackdropFilter(
+                filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withOpacity(0.08),
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(
+                      color: Colors.white.withOpacity(0.1),
+                      width: 1,
+                    ),
+                  ),
+                  child: Row(
+                    textDirection: TextDirection.rtl,
+                    children: [
+                      // Icon and Name
+                      Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: Colors.orange.withOpacity(0.15),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Icon(icon, color: Colors.orange, size: 22),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          name,
+                          textDirection: TextDirection.rtl,
+                          style: const TextStyle(
+                            fontFamily: 'Kufi',
+                            fontWeight: FontWeight.bold,
+                            fontSize: 15,
+                            color: CupertinoColors.white,
+                            decoration: TextDecoration.none,
+                          ),
+                        ),
+                      ),
+                      
+                      // Input
+                      SizedBox(
+                        width: 80,
+                        child: CupertinoTextField(
+                          controller: controller,
+                          placeholder: '00.00',
+                          placeholderStyle: TextStyle(
+                            color: CupertinoColors.white.withOpacity(0.3), 
+                            fontSize: 13,
+                            fontFamily: 'monospace',
+                          ),
+                          textAlign: TextAlign.center,
+                          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                          inputFormatters: [CustomRangeTextInputFormatter()],
+                          decoration: BoxDecoration(
+                            color: Colors.black.withOpacity(0.2),
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(
+                              color: Colors.white.withOpacity(0.1),
+                              width: 1,
+                            ),
+                          ),
+                          style: const TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.bold,
+                            color: CupertinoColors.white,
+                            decoration: TextDecoration.none,
+                            fontFamily: 'monospace',
+                          ),
+                        ),
+                      ),
+                      
+                      const SizedBox(width: 12),
+                      
+                      // Coefficient
+                      Container(
+                        width: 36,
+                        height: 36,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: CupertinoColors.activeGreen.withOpacity(0.1),
+                          border: Border.all(
+                            color: CupertinoColors.activeGreen.withOpacity(0.4),
+                          ),
+                        ),
+                        child: Text(
+                          coe,
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 14,
+                            color: CupertinoColors.activeGreen,
+                            decoration: TextDecoration.none,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              // Asymmetric diagonal glass border highlight
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: CustomPaint(
+                    painter: AsymmetricGlassBorderPainter(),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCalculateButton() {
+    return Container(
+      width: double.infinity,
+      height: 56,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.green.withOpacity(0.3),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          )
+        ],
+      ),
+      child: CupertinoButton(
+        padding: EdgeInsets.zero,
+        color: Colors.green,
+        borderRadius: BorderRadius.circular(16),
+        child: const Text(
+          'احسب المعدل',
+          style: TextStyle(
+            fontFamily: 'Kufi',
+            fontWeight: FontWeight.bold,
+            color: Colors.white,
+            fontSize: 18,
+          ),
+        ),
+        onPressed: _calculateAverage,
+      ),
+    );
+  }
+
+  void _calculateAverage() {
+    final averageCalculator _calc = averageCalculator();
+    
+    double parse(String text) => double.tryParse(text) ?? 0.0;
+
+    double average = 0;
+    bool somethingWrong = false;
+
+    try {
+      average = _calc.averageCalculator_(
+        parse(arabController.text),
+        parse(mathController.text),
+        parse(hestoController.text),
+        parse(scienceController.text),
+        parse(phyController.text),
+        parse(islmController.text),
+        parse(civilController.text),
+        parse(engController.text),
+        parse(frController.text),
+        gc.isCheckedSport ? parse(sportController.text) : 0.0,
+        gc.isCheckedArt ? parse(artController.text) : 0.0,
+        gc.isCheckedAmazighe ? parse(amzghController.text) : 0.0,
+      );
+    } catch (e) {
+      somethingWrong = true;
+      _showModernResultDialog(
+        isSuccess: false,
+        title: 'خطأ في البيانات',
+        message: 'تأكد من إدخال جميع العلامات بشكل صحيح (بين 0 و 20)',
+        isError: true,
+      );
+    }
+
+    if (!somethingWrong) {
+      bool isSuccess = average >= 10.0;
+      _showModernResultDialog(
+        isSuccess: isSuccess,
+        title: 'معدل شهادة التعليم المتوسط',
+        score: average.toStringAsFixed(2),
+        message: isSuccess ? "ناجح، ألف مبروك!" : "حظ موفق في قادم المواعيد",
+      );
+    }
+  }
+
+  void _showModernResultDialog({
+    required bool isSuccess,
+    required String title,
+    String? score,
+    required String message,
+    bool isError = false,
+  }) {
+    showCupertinoDialog(
+      context: context,
+      barrierDismissible: true,
+      builder: (context) => TweenAnimationBuilder<double>(
+        duration: const Duration(milliseconds: 400),
+        tween: Tween(begin: 0.0, end: 1.0),
+        curve: Curves.easeOutBack,
+        builder: (context, value, child) => Transform.scale(
+          scale: value,
+          child: child,
+        ),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+          child: CupertinoAlertDialog(
+            title: Column(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: isError 
+                        ? CupertinoColors.systemRed.withOpacity(0.1)
+                        : (isSuccess ? CupertinoColors.activeGreen.withOpacity(0.1) : CupertinoColors.systemOrange.withOpacity(0.1)),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    isError 
+                        ? CupertinoIcons.exclamationmark_triangle_fill 
+                        : (isSuccess ? CupertinoIcons.checkmark_circle_fill : CupertinoIcons.xmark_circle_fill),
+                    size: 48,
+                    color: isError 
+                        ? CupertinoColors.systemRed 
+                        : (isSuccess ? CupertinoColors.activeGreen : CupertinoColors.systemOrange),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontFamily: 'Kufi',
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ],
+            ),
+            content: Padding(
+              padding: const EdgeInsets.only(top: 12),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (score != null) ...[
+                    Text(
+                      score,
+                      style: TextStyle(
+                        fontSize: 42,
+                        fontWeight: FontWeight.w800,
+                        color: isSuccess ? CupertinoColors.activeGreen : CupertinoColors.systemRed,
+                        letterSpacing: -1,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                  ],
+                  Text(
+                    message,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      fontFamily: 'Kufi',
+                      fontSize: 16,
+                      color: CupertinoColors.systemGrey,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            actions: [
+              CupertinoDialogAction(
+                isDefaultAction: true,
+                onPressed: () => Navigator.pop(context),
+                child: Text(
+                  'حسناً',
+                  style: TextStyle(
+                    fontFamily: 'Kufi',
+                    fontWeight: FontWeight.bold,
+                    color: isSuccess ? CupertinoColors.activeGreen : CupertinoColors.activeBlue,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }
 
@@ -632,13 +498,48 @@ class CustomRangeTextInputFormatter extends TextInputFormatter {
     TextEditingValue oldValue,
     TextEditingValue newValue,
   ) {
-    if (newValue.text == '')
-      return TextEditingValue();
-    else if (double.parse(newValue.text) < 0)
-      return TextEditingValue().copyWith(text: '0');
-
-    return double.parse(newValue.text) > 20
-        ? TextEditingValue().copyWith(text: '0')
-        : newValue;
+    if (newValue.text.isEmpty) return newValue;
+    
+    final double? value = double.tryParse(newValue.text);
+    if (value == null) return oldValue;
+    
+    if (value < 0) return const TextEditingValue(text: '0');
+    if (value > 20) return const TextEditingValue(text: '20');
+    
+    return newValue;
   }
+}
+
+/// Painter for asymmetric diagonal glass border (top-left & bottom-right highlight)
+class AsymmetricGlassBorderPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final radius = 20.0;
+    final rrect = RRect.fromRectAndRadius(
+      Offset.zero & size,
+      Radius.circular(radius),
+    );
+
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2;
+
+    // Diagonal gradient for asymmetric corners
+    paint.shader = LinearGradient(
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+      colors: [
+        Colors.white.withOpacity(0.4), // top-left
+        Colors.white.withOpacity(0.0), // top-right
+        Colors.white.withOpacity(0.4), // bottom-right
+        Colors.white.withOpacity(0.0), // bottom-left
+      ],
+      stops: [0.0, 0.25, 0.75, 1.0],
+    ).createShader(Offset.zero & size);
+
+    canvas.drawRRect(rrect, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

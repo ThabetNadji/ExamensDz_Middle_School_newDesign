@@ -1,478 +1,449 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-
+import 'dart:ui';
 import 'package:myEduApp/Services/averageCalculator.dart';
-import 'package:quickalert/models/quickalert_type.dart';
-import 'package:quickalert/widgets/quickalert_dialog.dart';
 import '../ad_helper/interstitialAds.dart';
 import '../ad_helper/nativeAds.dart';
 
 class secondairAverage extends StatefulWidget {
+  const secondairAverage({Key? key}) : super(key: key);
+
   @override
   State<secondairAverage> createState() => _secondairAverageState();
 }
 
-class _secondairAverageState extends State<secondairAverage> {
-  interstitlaAds _interstitlaAds = interstitlaAds();
-  final _averageCalculator = new averageCalculator();
-  final firstTrim = new TextEditingController();
-  final secondTrim = new TextEditingController();
-  final thirdTrim = new TextEditingController();
+class _secondairAverageState extends State<secondairAverage> with TickerProviderStateMixin {
+  final interstitlaAds _interstitialAds = interstitlaAds();
+  final _averageCalculator = averageCalculator();
+  final firstTrim = TextEditingController();
+  final secondTrim = TextEditingController();
+  final thirdTrim = TextEditingController();
+  
+  late AnimationController _animationController;
 
   @override
   void initState() {
     super.initState();
+    _animationController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1000),
+    );
+    _animationController.forward();
   }
 
   @override
   void dispose() {
+    _animationController.dispose();
+    firstTrim.dispose();
+    secondTrim.dispose();
+    thirdTrim.dispose();
     super.dispose();
+  }
+
+  void _onBack() {
+    try {
+      _interstitialAds.interstitialAd?.show();
+    } catch (_) {}
+    Navigator.pop(context);
   }
 
   @override
   Widget build(BuildContext context) {
-    return PopScope(
-        canPop: false,
-        onPopInvoked: (didPop) async {
-          if (didPop) return;
-          try {
-            _interstitlaAds.interstitialAd?.show();
-          } catch (ex) {
-            print('ops...');
-            print('something went wrong, ads faild to load ...?');
-          }
-          Navigator.pop(context);
-        },
-        child: Scaffold(
-          appBar: AppBar(
-            centerTitle: true,
-            title: Text(
-              'Secondair حساب معدل ',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                  fontFamily: 'Kufi',
-                  fontSize: 15,
-                  fontWeight: FontWeight.bold),
-            ),
-            leading: InkWell(
-              onTap: () {
-                try {
-                  _interstitlaAds.interstitialAd?.show();
-                } catch (ex) {
-                  print('ops...');
-                  print('something weng wrong, ads faild to load ...?');
-                }
-                Navigator.pop(context);
-              },
-              child: Icon(
-                Icons.arrow_back_ios,
-                color: Colors.white,
-              ),
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    return CupertinoPageScaffold(
+      backgroundColor: const Color(0xFF1C1C1E),
+      navigationBar: CupertinoNavigationBar(
+        middle: Text(
+          'معدل القبول للثانوي',
+          style: TextStyle(
+            fontFamily: 'Kufi',
+            fontWeight: FontWeight.w600,
+            color: isDark ? CupertinoColors.white : CupertinoColors.black,
+            decoration: TextDecoration.none,
+          ),
+        ),
+        leading: CupertinoNavigationBarBackButton(
+          color: isDark ? CupertinoColors.white : CupertinoColors.black,
+          onPressed: _onBack,
+        ),
+        backgroundColor: isDark ? CupertinoColors.black : const Color(0xFFF2F2F7).withOpacity(0.8),
+      ),
+      child: SafeArea(
+        child: SingleChildScrollView(
+          physics: const BouncingScrollPhysics(),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Column(
+              children: [
+                const SizedBox(height: 16),
+                
+                // Info Card
+                _buildInfoCard(isDark),
+                
+                const SizedBox(height: 16),
+                const nativeAds(),
+                const SizedBox(height: 24),
+                
+                // Trimester Inputs
+                _buildAnimatedInputCard(0, 'الفصل الأول', CupertinoIcons.number_circle_fill, firstTrim, isDark),
+                _buildAnimatedInputCard(1, 'الفصل الثاني', CupertinoIcons.number_circle_fill, secondTrim, isDark),
+                _buildAnimatedInputCard(2, 'الفصل الثالث', CupertinoIcons.number_circle_fill, thirdTrim, isDark),
+
+                const SizedBox(height: 32),
+                
+                // Calculate Button
+                _buildCalculateButton(),
+                
+                const SizedBox(height: 48),
+              ],
             ),
           ),
-          body: SingleChildScrollView(
-            child: Container(
-              margin:
-                  const EdgeInsets.symmetric(vertical: 0.0, horizontal: 10.0),
-              child: Column(
-                children: [
-                  SizedBox(height: 20),
-                  Container(
-                    decoration: BoxDecoration(
-                        borderRadius: BorderRadius.all(Radius.circular(10)),
-                        color: Color.fromARGB(255, 39, 109, 75)),
-                    child: Column(
-                      children: [
-                        Center(
-                          child: Text('Secondair معدل',
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                  fontFamily: 'Kufi',
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.bold)),
-                        ),
-                        Center(
-                          child: Text(
-                              'هو المعدل الأدنى الذي يجب أن تتحصل عليه في شهادة التعليم المتوسط لضمان الإنتقال إلى السنة أولى ثانوي',
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                  fontFamily: 'Kufi',
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.bold)),
-                        ),
-                        Center(
-                          child: Text(
-                              '(كلما كان هذا المعدل أقل من 10 فهذا جيد لك) ',
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                  fontFamily: 'Kufi',
-                                  color: Colors.orange,
-                                  fontSize: 9,
-                                  fontWeight: FontWeight.bold)),
-                        ),
-                        SizedBox(height: 10)
-                      ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildInfoCard(bool isDark) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: [
+            const Color(0xFF167F57),
+            const Color(0xFF167F99).withOpacity(0.8),
+          ],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.green.withOpacity(0.2),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          )
+        ],
+      ),
+      child: const Column(
+        children: [
+          Text(
+            'معدل الإنقاذ',
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+  fontFamily: 'Kufi',
+  fontSize: 20,
+  color: Colors.white,
+  height: 1.4, // ⭐ FIX
+  decoration: TextDecoration.none,
+),
+
+          ),
+          
+          SizedBox(height: 8),
+          Text(
+            'هو المعدل الأدنى الذي يجب أن تتحصل عليه في شهادة التعليم المتوسط لضمان الإنتقال إلى السنة أولى ثانوي',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontFamily: 'Kufi',
+              fontSize: 12,
+              color: Colors.white,
+              decoration: TextDecoration.none,
+            ),
+          ),
+          SizedBox(height: 4),
+          Text(
+            '(كلما كان هذا المعدل أقل من 10 فهذا جيد لك)',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontFamily: 'Kufi',
+              color: Colors.orangeAccent,
+              fontSize: 11,
+              fontWeight: FontWeight.bold,
+              decoration: TextDecoration.none,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildAnimatedInputCard(int index, String label, IconData icon, TextEditingController controller, bool isDark) {
+    return AnimatedBuilder(
+      animation: _animationController,
+      builder: (context, child) {
+        final double start = index * 0.1;
+        final double end = (start + 0.4).clamp(0.0, 1.0);
+        final Animation<double> animation = CurvedAnimation(
+          parent: _animationController,
+          curve: Interval(start, end, curve: Curves.easeOutCubic),
+        );
+
+        return Opacity(
+          opacity: animation.value,
+          child: Transform.translate(
+            offset: Offset(0, 30 * (1 - animation.value)),
+            child: child,
+          ),
+        );
+      },
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 12),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(20),
+          child: Stack(
+            children: [
+              // Glass blur background
+              BackdropFilter(
+                filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withOpacity(0.08),
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(
+                      color: Colors.white.withOpacity(0.1),
+                      width: 1,
                     ),
                   ),
-                  SizedBox(height: MediaQuery.of(context).size.height / 15),
-                  Table(
-                    border: TableBorder(
-                        horizontalInside: BorderSide(
-                            width: 1,
-                            color: Colors.green,
-                            style: BorderStyle.solid)),
-                    columnWidths: const <int, TableColumnWidth>{
-                      0: FlexColumnWidth(),
-                      1: FlexColumnWidth(),
-                    },
-                    defaultVerticalAlignment: TableCellVerticalAlignment.middle,
-                    children: <TableRow>[
-                      TableRow(children: <Widget>[
-                        Container(
-                          color: Colors.green,
-                          width: MediaQuery.of(context).size.width / 3,
-                          height: MediaQuery.of(context).size.height / 25,
-                          child: Text('الفصل الدراسي',
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                  fontFamily: 'Kufi',
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.bold)),
+                  child: Row(
+                    textDirection: TextDirection.rtl,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: Colors.green.withOpacity(0.15),
+                          borderRadius: BorderRadius.circular(12),
                         ),
-                        Container(
-                          color: Colors.green,
-                          width: MediaQuery.of(context).size.width / 3,
-                          height: MediaQuery.of(context).size.height / 25,
-                          child: Text('المعدل',
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                  fontFamily: 'Kufi',
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.bold)),
-                        )
-                      ])
-                    ],
-                  ),
-                  Form(
-                    child: Column(
-                      children: [
-                        Table(
-                          columnWidths: const <int, TableColumnWidth>{
-                            0: FlexColumnWidth(),
-                            1: FlexColumnWidth(),
-                          },
-                          defaultVerticalAlignment:
-                              TableCellVerticalAlignment.middle,
-                          children: <TableRow>[
-                            TableRow(children: <Widget>[
-                              Text('الفصل الأول',
-                                  textAlign: TextAlign.center,
-                                  style: TextStyle(
-                                      fontFamily: 'Kufi',
-                                      fontSize: 15,
-                                      fontWeight: FontWeight.bold)),
-                              TextFormField(
-                                keyboardType: TextInputType.numberWithOptions(
-                                    decimal: true),
-                                inputFormatters: [
-                                  CustomRangeTextInputFormatter(),
-                                ],
-                                controller: firstTrim,
-                                textAlign: TextAlign.center,
-                                cursorColor: Colors.green,
-                                decoration: InputDecoration(
-                                  hintText: '... /20',
-                                  focusedBorder: UnderlineInputBorder(
-                                    borderSide: BorderSide(color: Colors.green),
-                                  ),
-                                  enabledBorder: UnderlineInputBorder(
-                                    borderSide:
-                                        BorderSide(color: Colors.orange),
-                                  ),
-                                  border: UnderlineInputBorder(),
-                                ),
-                              )
-                            ]),
-                            TableRow(children: <Widget>[
-                              Text('الفصل الثاني',
-                                  textAlign: TextAlign.center,
-                                  style: TextStyle(
-                                      fontFamily: 'Kufi',
-                                      fontSize: 15,
-                                      fontWeight: FontWeight.bold)),
-                              TextFormField(
-                                keyboardType: TextInputType.numberWithOptions(
-                                    decimal: true),
-                                inputFormatters: [
-                                  CustomRangeTextInputFormatter(),
-                                ],
-                                controller: secondTrim,
-                                textAlign: TextAlign.center,
-                                cursorColor: Colors.green,
-                                decoration: InputDecoration(
-                                  hintText: '... /20',
-                                  focusedBorder: UnderlineInputBorder(
-                                    borderSide: BorderSide(color: Colors.green),
-                                  ),
-                                  enabledBorder: UnderlineInputBorder(
-                                    borderSide:
-                                        BorderSide(color: Colors.orange),
-                                  ),
-                                  border: UnderlineInputBorder(),
-                                ),
-                              )
-                            ]),
-                            TableRow(children: <Widget>[
-                              Text('الفصل الثالث',
-                                  textAlign: TextAlign.center,
-                                  style: TextStyle(
-                                      fontFamily: 'Kufi',
-                                      fontSize: 15,
-                                      fontWeight: FontWeight.bold)),
-                              TextFormField(
-                                keyboardType: TextInputType.numberWithOptions(
-                                    decimal: true),
-                                inputFormatters: [
-                                  CustomRangeTextInputFormatter(),
-                                ],
-                                controller: thirdTrim,
-                                textAlign: TextAlign.center,
-                                cursorColor: Colors.green,
-                                decoration: InputDecoration(
-                                  hintText: '... /20',
-                                  focusedBorder: UnderlineInputBorder(
-                                    borderSide: BorderSide(color: Colors.green),
-                                  ),
-                                  enabledBorder: UnderlineInputBorder(
-                                    borderSide:
-                                        BorderSide(color: Colors.orange),
-                                  ),
-                                  border: UnderlineInputBorder(),
-                                ),
-                              )
-                            ])
-                          ],
-                        ),
-                        SizedBox(
-                            height: MediaQuery.of(context).size.height / 35),
-                        Container(
-                          decoration: BoxDecoration(
-                              border: Border(
-                                  bottom: BorderSide(
-                            color: Colors.green,
-                            width: 1.0,
-                          ))),
-                          width: MediaQuery.of(context).size.width / 8,
-                          height: MediaQuery.of(context).size.height / 20,
-                          child: InkWell(
-                            onTap: () {
-                              String _firstTrim = firstTrim.text.toString();
-                              double _firstTrim_ =
-                                  double.tryParse(_firstTrim) ?? 0.0;
-
-                              String _secondTrim = secondTrim.text.toString();
-
-                              double _secondTrim_ =
-                                  double.tryParse(_secondTrim) ?? 0.0;
-
-                              String _thirdTrim = thirdTrim.text.toString();
-                              double _thirdTrim_ =
-                                  double.tryParse(_thirdTrim) ?? 0.0;
-
-                              List<double> secondairAvergae = [];
-                              try {
-                                secondairAvergae =
-                                    _averageCalculator.secondairAverage(
-                                  _firstTrim_,
-                                  _secondTrim_,
-                                  _thirdTrim_,
-                                );
-                              } catch (e) {
-                                QuickAlert.show(
-                                    customAsset:
-                                        'assets/images/error_message.png',
-                                    context: context,
-                                    type: QuickAlertType.error,
-                                    titleColor: Colors.red,
-                                    text:
-                                        'جميع المعدلات يجب أن تكون بين  0 و  20 - \n تأكد من إدخال معدلات الفصول الثلاثة -',
-                                    confirmBtnText: 'OK',
-                                    backgroundColor: Colors.white60,
-                                    confirmBtnColor:
-                                        Color.fromARGB(255, 242, 19, 3));
-                              }
-
-                              if (secondairAvergae.isNotEmpty) {
-                                secondairAvergae.elementAt(0) >= 10
-                                    ? QuickAlert.show(
-                                        context: context,
-                                        type: QuickAlertType.success,
-                                        textColor:
-                                            Color.fromARGB(255, 2, 130, 7),
-                                        title: 'المعدل السنوي ',
-                                        text: secondairAvergae
-                                                .elementAt(0)
-                                                .toStringAsFixed(2) +
-                                            '\n' +
-                                            '---------------------------'
-                                                '\n يكفي أن تتحصل على معدل ' +
-                                            secondairAvergae
-                                                .elementAt(1)
-                                                .toStringAsFixed(2) +
-                                            ' في شهادة التعليم المتوسط لتضمن النجاح الى السنة أولى ثانوي ',
-                                        confirmBtnText: 'OK',
-                                        backgroundColor: Colors.white60,
-                                        confirmBtnColor:
-                                            Color.fromARGB(255, 2, 130, 7))
-                                    : QuickAlert.show(
-                                        customAsset:
-                                            'assets/images/error_message.png',
-                                        context: context,
-                                        type: QuickAlertType.error,
-                                        title: 'المعدل السنوي ',
-                                        textColor: Colors.red,
-                                        text: secondairAvergae
-                                                .elementAt(0)
-                                                .toStringAsFixed(2) +
-                                            '\n' +
-                                            '---------------------------'
-                                                '\n' +
-                                            'معدلك العام أقل من 10  يكفي أن تتحصل على معدل 10/20 في شهادة التعليم المتوسط لتضمن النجاح الى السنة أولى ثانوي ',
-                                        confirmBtnText: 'OK',
-                                        backgroundColor: Colors.white60,
-                                        confirmBtnColor:
-                                            Color.fromARGB(255, 250, 4, 4));
-
-                                showDialog(
-                                  context: context,
-                                  builder: (context) => AlertDialog(
-                                    content: Container(
-                                      height:
-                                          MediaQuery.of(context).size.height /
-                                              3,
-                                      child: Column(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.center,
-                                        children: [
-                                          Center(child: Text('')),
-                                          secondairAvergae.elementAt(0) >= 10
-                                              ? Center(
-                                                  child: Column(children: [
-                                                    Text(
-                                                        secondairAvergae
-                                                                .elementAt(0)
-                                                                .toStringAsFixed(
-                                                                    2) +
-                                                            ' المعدل السنوي ',
-                                                        style: TextStyle(
-                                                          fontWeight:
-                                                              FontWeight.bold,
-                                                          fontSize:
-                                                              MediaQuery.of(
-                                                                          context)
-                                                                      .size
-                                                                      .height *
-                                                                  0.02,
-                                                          color: Colors.orange,
-                                                          fontFamily: 'Kufi',
-                                                        )),
-                                                    Text(
-                                                        'يكفي أن تتحصل على معدل ' +
-                                                            secondairAvergae
-                                                                .elementAt(1)
-                                                                .toStringAsFixed(
-                                                                    2) +
-                                                            ' في شهادة التعليم المتوسط لتضمن النجاح الى السنة أولى ثانوي ',
-                                                        textAlign:
-                                                            TextAlign.center,
-                                                        style: TextStyle(
-                                                          fontWeight:
-                                                              FontWeight.bold,
-                                                          fontSize:
-                                                              MediaQuery.of(
-                                                                          context)
-                                                                      .size
-                                                                      .height *
-                                                                  0.012,
-                                                          color: Colors.green,
-                                                          fontFamily: 'Kufi',
-                                                        ))
-                                                  ]),
-                                                )
-                                              : Center(
-                                                  child: Column(children: [
-                                                    Text(
-                                                        secondairAvergae
-                                                                .elementAt(0)
-                                                                .toStringAsFixed(
-                                                                    2) +
-                                                            '  المعدل السنوي  ',
-                                                        style: TextStyle(
-                                                          fontWeight:
-                                                              FontWeight.bold,
-                                                          fontSize:
-                                                              MediaQuery.of(
-                                                                          context)
-                                                                      .size
-                                                                      .height *
-                                                                  0.02,
-                                                          color: Colors.orange,
-                                                          fontFamily: 'Kufi',
-                                                        )),
-                                                    Text(
-                                                        'معدلك العام أقل من 10  يكفي أن تتحصل على معدل 10/20 في شهادة التعليم المتوسط لتضمن النجاح الى السنة أولى ثانوي ',
-                                                        style: TextStyle(
-                                                          fontWeight:
-                                                              FontWeight.bold,
-                                                          fontSize:
-                                                              MediaQuery.of(
-                                                                          context)
-                                                                      .size
-                                                                      .height *
-                                                                  0.012,
-                                                          color: Colors.green,
-                                                          fontFamily: 'Kufi',
-                                                        ))
-                                                  ]),
-                                                ),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                );
-                              }
-                            },
-                            child: Ink(
-                              child: Container(
-                                width: MediaQuery.of(context).size.width * 0.15,
-                                height:
-                                    MediaQuery.of(context).size.height * 0.15,
-                                alignment: Alignment.center,
-                                child: Text(
-                                  'OK   ',
-                                  textAlign: TextAlign.center,
-                                  style: TextStyle(
-                                      color: Colors.green,
-                                      fontSize:
-                                          MediaQuery.of(context).size.width *
-                                              0.05,
-                                      fontWeight: FontWeight.bold,
-                                      fontFamily: 'Kufi'),
-                                ),
-                              ),
-                            ),
+                        child: Icon(icon, color: Colors.green, size: 22),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          label,
+                          textDirection: TextDirection.rtl,
+                          style: const TextStyle(
+                            fontFamily: 'Kufi',
+                            fontWeight: FontWeight.bold,
+                            fontSize: 15,
+                            color: CupertinoColors.white,
+                            decoration: TextDecoration.none,
                           ),
                         ),
-                        SizedBox(height: 20),
-                        new nativeAds(),
-                      ],
+                      ),
+                      SizedBox(
+                        width: 100,
+                        child: CupertinoTextField(
+                          controller: controller,
+                          placeholder: '00.00',
+                          placeholderStyle: TextStyle(
+                            color: CupertinoColors.white.withOpacity(0.3), 
+                            fontSize: 13,
+                            fontFamily: 'monospace',
+                          ),
+                          textAlign: TextAlign.center,
+                          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                          inputFormatters: [CustomRangeTextInputFormatter()],
+                          decoration: BoxDecoration(
+                            color: Colors.black.withOpacity(0.2),
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(
+                              color: Colors.white.withOpacity(0.1),
+                              width: 1,
+                            ),
+                          ),
+                          style: const TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.bold,
+                            color: CupertinoColors.white,
+                            decoration: TextDecoration.none,
+                            fontFamily: 'monospace',
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              // Asymmetric diagonal glass border highlight
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: CustomPaint(
+                    painter: AsymmetricGlassBorderPainter(),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCalculateButton() {
+    return Container(
+      width: double.infinity,
+      height: 56,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.green.withOpacity(0.3),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          )
+        ],
+      ),
+      child: CupertinoButton(
+        padding: EdgeInsets.zero,
+        color: Colors.green,
+        borderRadius: BorderRadius.circular(16),
+        child: const Text(
+          'احسب معدل القبول',
+          style: TextStyle(
+            fontFamily: 'Kufi',
+            fontWeight: FontWeight.bold,
+            color: Colors.white,
+            fontSize: 18,
+          ),
+        ),
+        onPressed: _calculate,
+      ),
+    );
+  }
+
+  void _calculate() {
+    double trim1 = double.tryParse(firstTrim.text) ?? 0.0;
+    double trim2 = double.tryParse(secondTrim.text) ?? 0.0;
+    double trim3 = double.tryParse(thirdTrim.text) ?? 0.0;
+
+    if (trim1 == 0 || trim2 == 0 || trim3 == 0) {
+      _showModernResultDialog(
+        isSuccess: false,
+        title: 'تنبيـــه',
+        message: 'يرجى إدخال معدلات الفصول الثلاثة بشكل صحيح',
+        isError: true,
+      );
+      return;
+    }
+
+    final results = _averageCalculator.secondairAverage(trim1, trim2, trim3);
+    final annualAverage = results.elementAt(0);
+    final neededInBEM = results.elementAt(1);
+
+    bool alreadyPass = annualAverage >= 10.0;
+
+    _showModernResultDialog(
+      isSuccess: alreadyPass,
+      title: 'النتيجة',
+      score: annualAverage.toStringAsFixed(2),
+      message: alreadyPass 
+          ? 'يكفي أن تتحصل على معدل ${neededInBEM.toStringAsFixed(2)} في شهادة التعليم المتوسط لضمان النجاح.'
+          : 'معدلك السنوي أقل من 10، يجب أن تتحصل على 10/20 في الشهادة للنجاح.',
+    );
+  }
+
+  void _showModernResultDialog({
+    required bool isSuccess,
+    required String title,
+    String? score,
+    required String message,
+    bool isError = false,
+  }) {
+    showCupertinoDialog(
+      context: context,
+      barrierDismissible: true,
+      builder: (context) => TweenAnimationBuilder<double>(
+        duration: const Duration(milliseconds: 400),
+        tween: Tween(begin: 0.0, end: 1.0),
+        curve: Curves.easeOutBack,
+        builder: (context, value, child) => Transform.scale(
+          scale: value,
+          child: child,
+        ),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+          child: CupertinoAlertDialog(
+            title: Column(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: isError 
+                        ? CupertinoColors.systemRed.withOpacity(0.1)
+                        : (isSuccess ? CupertinoColors.activeGreen.withOpacity(0.1) : CupertinoColors.systemOrange.withOpacity(0.1)),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    isError 
+                        ? CupertinoIcons.exclamationmark_triangle_fill 
+                        : (isSuccess ? CupertinoIcons.checkmark_circle_fill : CupertinoIcons.xmark_circle_fill),
+                    size: 48,
+                    color: isError 
+                        ? CupertinoColors.systemRed 
+                        : (isSuccess ? CupertinoColors.activeGreen : CupertinoColors.systemOrange),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontFamily: 'Kufi',
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ],
+            ),
+            content: Padding(
+              padding: const EdgeInsets.only(top: 12),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (score != null) ...[
+                    Text(
+                      score,
+                      style: TextStyle(
+                        fontSize: 42,
+                        fontWeight: FontWeight.w800,
+                        color: isSuccess ? CupertinoColors.activeGreen : CupertinoColors.systemRed,
+                        letterSpacing: -1,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                  ],
+                  Text(
+                    message,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      fontFamily: 'Kufi',
+                      fontSize: 16,
+                      color: CupertinoColors.systemGrey,
                     ),
                   ),
                 ],
               ),
             ),
+            actions: [
+              CupertinoDialogAction(
+                isDefaultAction: true,
+                onPressed: () => Navigator.pop(context),
+                child: Text(
+                  'حسناً',
+                  style: TextStyle(
+                    fontFamily: 'Kufi',
+                    fontWeight: FontWeight.bold,
+                    color: isSuccess ? CupertinoColors.activeGreen : CupertinoColors.activeBlue,
+                  ),
+                ),
+              ),
+            ],
           ),
-        ));
+        ),
+      ),
+    );
   }
 }
 
@@ -482,13 +453,45 @@ class CustomRangeTextInputFormatter extends TextInputFormatter {
     TextEditingValue oldValue,
     TextEditingValue newValue,
   ) {
-    if (newValue.text == '')
-      return TextEditingValue();
-    else if (double.parse(newValue.text) < 0)
-      return TextEditingValue().copyWith(text: '0');
-
-    return double.parse(newValue.text) > 20
-        ? TextEditingValue().copyWith(text: '0')
-        : newValue;
+    if (newValue.text.isEmpty) return newValue;
+    final double? val = double.tryParse(newValue.text);
+    if (val == null) return oldValue;
+    if (val < 0) return const TextEditingValue(text: '0');
+    if (val > 20) return const TextEditingValue(text: '20');
+    return newValue;
   }
+}
+
+/// Painter for asymmetric diagonal glass border (top-left & bottom-right highlight)
+class AsymmetricGlassBorderPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final radius = 20.0;
+    final rrect = RRect.fromRectAndRadius(
+      Offset.zero & size,
+      Radius.circular(radius),
+    );
+
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2;
+
+    // Diagonal gradient for asymmetric corners
+    paint.shader = LinearGradient(
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+      colors: [
+        Colors.white.withOpacity(0.4), // top-left
+        Colors.white.withOpacity(0.0), // top-right
+        Colors.white.withOpacity(0.4), // bottom-right
+        Colors.white.withOpacity(0.0), // bottom-left
+      ],
+      stops: [0.0, 0.25, 0.75, 1.0],
+    ).createShader(Offset.zero & size);
+
+    canvas.drawRRect(rrect, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

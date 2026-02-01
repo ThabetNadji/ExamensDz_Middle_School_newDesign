@@ -26,101 +26,99 @@ class _cardHomeWidgetState extends State<cardHomeWidget> {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      child: Container(
-        height: 165,
-        width: 310,
-        decoration: BoxDecoration(
-          image: DecorationImage(
-            alignment: Alignment.centerLeft,
-            image: AssetImage(
-              widget.image,
-            ),
-            //fit: BoxFit.none,
+    return Container(
+      margin: const EdgeInsets.symmetric(vertical: 12, horizontal: 20),
+      height: 165,
+      width: double.infinity,
+      decoration: BoxDecoration(
+        color: Theme.of(context).cardColor,
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.05),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
           ),
-          gradient: LinearGradient(
-            colors: [
-              //	52, 67, 90
-              Colors.white70,
-              Colors.green[800] ?? Colors.green
-              //add more colors for gradient
-            ],
-            begin: Alignment.topCenter, //begin of the gradient color
-            end: Alignment.bottomCenter, //end of the gradient color
-            //stops for individual color
-            //set the stops number equal to numbers of color
-          ),
-          borderRadius: BorderRadius.circular(10), //border corner radius
-        ),
-        child: Column(
-          children: <Widget>[
-            Align(
-              alignment: Alignment.topRight,
-              child: Container(
-                // color: Colors.white,
-                // ignore: deprecated_member_use
-                child: Text(widget.textDetail,
-                    textDirection: TextDirection.rtl,
-                    style: TextStyle(
-                        color: Colors.black,
-                        fontSize: 16,
-                        fontFamily: 'Kufi',
-                        fontWeight: FontWeight.bold)),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(20),
+        child: Stack(
+          children: [
+            Positioned(
+              left: -10,
+              bottom: -10,
+              child: Opacity(
+                opacity: 0.15,
+                child: Image.asset(
+                  widget.image,
+                  height: 120,
+                  fit: BoxFit.contain,
+                ),
               ),
             ),
-            Spacer(),
-            Align(
-              alignment: Alignment.bottomRight,
-              child: Container(
-                // ignore: deprecated_member_use
-                child: ElevatedButton(
-                  onPressed: () {
-                    branch br = new branch(get_year(), get_level());
-                    Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                            builder: (BuildContext context) => br));
-                  },
-                  child: Ink(
-                    decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: [
-                            const Color(0xFF166D3B),
-                            const Color(0xFF166D3B),
-                          ],
-                          begin: Alignment.bottomCenter,
-                          end: Alignment.topCenter,
+            Padding(
+              padding: const EdgeInsets.all(20.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: <Widget>[
+                  Text(
+                    widget.textDetail,
+                    textDirection: TextDirection.rtl,
+                    style: TextStyle(
+                      color: Colors.black87,
+                      fontSize: 18,
+                      fontFamily: 'DroidArabicKufi',
+                      fontWeight: FontWeight.bold,
+                      height: 1.4,
+                    ),
+                  ),
+                  const Spacer(),
+                  Align(
+                    alignment: Alignment.bottomLeft,
+                    child: InkWell(
+                      onTap: () {
+                        branch br = branch(get_year(), get_level());
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (BuildContext context) => br,
+                          ),
+                        );
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 16, vertical: 8),
+                        decoration: BoxDecoration(
+                          color: Colors.green.withOpacity(0.1),
+                          borderRadius: BorderRadius.circular(30),
                         ),
-                        borderRadius: BorderRadius.circular(00.0)),
-                    child: Container(
-                      constraints: BoxConstraints(
-                          maxWidth: 100.0, minHeight: 35.0), // button size
-                      alignment: Alignment.center,
-                      child: RichText(
-                        text: TextSpan(
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
                           children: [
-                            WidgetSpan(
-                              child: Icon(
-                                Icons.arrow_back_ios_sharp,
-                                size: 20,
-                                color: Colors.white,
+                            const Icon(
+                              Icons.arrow_back_ios_new,
+                              size: 16,
+                              color: Colors.green,
+                            ),
+                            const SizedBox(width: 8),
+                            Text(
+                              widget.textButton,
+                              style: const TextStyle(
+                                fontSize: 14,
+                                color: Colors.green,
+                                fontFamily: 'DroidArabicKufi',
+                                fontWeight: FontWeight.bold,
                               ),
                             ),
-                            TextSpan(
-                                text: ' ' + widget.textButton,
-                                style: TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 15,
-                                    fontFamily: 'Kufi',
-                                    fontWeight: FontWeight.bold)),
                           ],
                         ),
                       ),
                     ),
                   ),
-                ),
+                ],
               ),
-            )
+            ),
           ],
         ),
       ),
