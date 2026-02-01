@@ -51,24 +51,24 @@ class GradientSliverHeader extends SliverPersistentHeaderDelegate {
               children: [
                 leading,
                 Expanded(
-                  child: Opacity(
-                    opacity: t, // small title fades IN
-                    child: Center(child: smallTitle),
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      // 🔹 Large title (fades OUT)
+                      Opacity(
+                        opacity: (1 - t * 2).clamp(0.0, 1.0),
+                        child: largeTitle,
+                      ),
+                      // 🔹 Small title (fades IN)
+                      Opacity(
+                        opacity: (t * 2 - 1).clamp(0.0, 1.0),
+                        child: smallTitle,
+                      ),
+                    ],
                   ),
                 ),
                 actions,
               ],
-            ),
-          ),
-
-          // 🔹 Large title (fades OUT)
-          Expanded(
-            child: Opacity(
-              opacity: 1 - t,
-              child: Align(
-                alignment: Alignment.center,
-                child: largeTitle,
-              ),
             ),
           ),
 

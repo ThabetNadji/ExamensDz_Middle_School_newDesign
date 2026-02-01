@@ -1,11 +1,12 @@
+import '../ad_helper/nativeAds.dart';
+import 'GlassInfoRow.dart';
+import 'dart:ui';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:myEduApp/View/main/theme.dart';
 import 'package:provider/provider.dart';
 import 'package:myEduApp/View/CourseProcessing/showCourses.dart';
 import 'package:myEduApp/View/EndEduc/showCoursesEnd.dart';
-import 'package:quickalert/models/quickalert_type.dart';
-import 'package:quickalert/widgets/quickalert_dialog.dart';
 import '../ad_helper/nativeAds.dart';
 import 'GlassInfoRow.dart';
 import 'dart:ui';
@@ -67,16 +68,75 @@ class _ListCoursesPrimerState extends State<ListCoursesPrimer>
   }
 
   void _showAlert2(BuildContext context) {
-    QuickAlert.show(
-        customAsset: 'assets/images/error_message.png',
-        context: context,
-        type: QuickAlertType.success,
-        title: 'Opps ...',
-        textColor: const Color.fromARGB(255, 246, 19, 3),
-        text: ' قم بإختيار السنة التي تريد عرض مواضيعها ',
-        confirmBtnText: 'OK',
-        backgroundColor: Colors.white60,
-        confirmBtnColor: const Color.fromARGB(255, 246, 19, 3));
+    showCupertinoDialog(
+      context: context,
+      barrierDismissible: true,
+      builder: (context) => TweenAnimationBuilder<double>(
+        duration: const Duration(milliseconds: 400),
+        tween: Tween(begin: 0.0, end: 1.0),
+        curve: Curves.easeOutBack,
+        builder: (context, value, child) => Transform.scale(
+          scale: value,
+          child: child,
+        ),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+          child: CupertinoAlertDialog(
+            title: Column(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: CupertinoColors.systemRed.withOpacity(0.1),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    CupertinoIcons.exclamationmark_triangle_fill,
+                    size: 48,
+                    color: CupertinoColors.systemRed,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                const Text(
+                  'تنبيـــه',
+                  style: TextStyle(
+                    fontFamily: 'Kufi',
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ],
+            ),
+            content: const Padding(
+              padding: EdgeInsets.only(top: 12),
+              child: Text(
+                'قم بإختيار السنة التي تريد عرض مواضيعها',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontFamily: 'Kufi',
+                  fontSize: 15,
+                  color: CupertinoColors.systemGrey,
+                ),
+              ),
+            ),
+            actions: [
+              CupertinoDialogAction(
+                isDefaultAction: true,
+                onPressed: () => Navigator.pop(context),
+                child: const Text(
+                  'حسناً',
+                  style: TextStyle(
+                    fontFamily: 'Kufi',
+                    fontWeight: FontWeight.bold,
+                    color: CupertinoColors.activeBlue,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   void _handleSubjectTap(BuildContext context, String courseName) {

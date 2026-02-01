@@ -104,7 +104,7 @@ class _ViewpdfState extends State<Viewpdf> {
           if (widget.tri != "") {
             vm.savingFile(fullPathFile, link, context);
           } else {
-            vm.savingFileBEM(fullPathFile, link);
+            vm.savingFileBEM(context, fullPathFile, link);
           }
         },
       ),

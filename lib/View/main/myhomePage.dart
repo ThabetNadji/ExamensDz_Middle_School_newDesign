@@ -57,8 +57,10 @@ class _HomePageState extends State<HomePage> {
         bottomNavigationBar: BottomNavigationBar(
           currentIndex: _selectedIndex,
           onTap: _onItemTapped,
+          backgroundColor: const Color(0xFF000000), // Ultra dark black
+          elevation: 0,
           selectedItemColor: Colors.orange,
-          unselectedItemColor: Colors.grey,
+          unselectedItemColor: Colors.white.withOpacity(0.5),
           showUnselectedLabels: true,
           type: BottomNavigationBarType.fixed,
           selectedLabelStyle: const TextStyle(

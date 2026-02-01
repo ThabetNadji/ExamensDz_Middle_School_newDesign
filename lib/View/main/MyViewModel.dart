@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 //import 'package:flutter_styled_toast/flutter_styled_toast.dart';
 
-import 'Myflushbar.dart';
+import 'ModernNotification.dart';
 
 class MyViewModel extends ChangeNotifier {
   File? fileX;
@@ -48,6 +48,12 @@ class MyViewModel extends ChangeNotifier {
   setDownloadProgress(double x) => _progress = x;
 
   void startDownloading(String url) async {
+    // Reset state to avoid showing previous file
+    _progress = 0;
+    stateDownload = false;
+    fileX = null;
+    notifyListeners();
+    
     // update
     pubUrl = url;
     print('Starting Downloading  ----------------------->');
@@ -121,22 +127,21 @@ class MyViewModel extends ChangeNotifier {
       }
     }
     print('saving proccess end ...');
-    Myflushbar test = new Myflushbar(
-        'تم حفظ الملف', 'يمكنك الآن تصفح الملف بدون الحاجة للإتصال بالإنترنت');
-    test.myWidget(context);
+    ModernNotification.show(
+      context,
+      title: 'تم حفظ الملف',
+      message: 'يمكنك الآن تصفح الملف بدون الحاجة للإتصال بالإنترنت',
+      type: NotificationType.success,
+    );
   }
 
-  savingFileBEM(String newPath, String fileName) {
-    Fluttertoast.showToast(
-        msg:
-            ' نعتذر، خاصية حفظ ملفات شهادة التعليم المتوسط غير متوفره الآن ،سيتم إضافتها في الإصدارات القادمة ',
-        toastLength: Toast.LENGTH_LONG,
-        gravity: ToastGravity.CENTER,
-        //timeInSecForIos: 4,
-        //timeInSecForIosWeb: 4,
-        backgroundColor: Colors.red,
-        textColor: Colors.white,
-        fontSize: 16.0);
+  savingFileBEM(BuildContext context, String newPath, String fileName) {
+    ModernNotification.show(
+      context,
+      title: 'نعتذر',
+      message: 'خاصية حفظ ملفات شهادة التعليم المتوسط غير متوفره الآن، سيتم إضافتها في الإصدارات القادمة',
+      type: NotificationType.error,
+    );
   }
 
   deletFile() async {

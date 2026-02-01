@@ -4,11 +4,13 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:myEduApp/View/Buttons/CustomAlertDialog.dart';
 import 'package:myEduApp/View/Buttons/courseContentButtonOffLign.dart';
-import 'package:myEduApp/View/main/Myflushbar.dart';
+import 'package:myEduApp/View/main/ModernNotification.dart';
 import 'package:myEduApp/View/main/NetworkCheck.dart';
 import 'package:path_provider/path_provider.dart';
 
+import 'dart:ui';
 import '../../Controller/GetExpan.dart';
+import '../PrimerAndSecondray/AsymmetricGlassBorderPainter.dart';
 import 'getCoursesWidget.dart';
 
 // ignore: must_be_immutable
@@ -204,14 +206,18 @@ class GetCoursesState extends State<GetCourses> {
     }
   }
 
-  Myflushbar m = new Myflushbar('تم حذف الملف بنجاح', '>_');
   void deleteFile(int index, BuildContext context) {
     var dialog = CustomAlertDialog(
         title: "تأكيد العملية",
         message: "تريد فعلا حذف الملف ؟",
         onPostivePressed: () {
           _filesPDF[index].delete();
-          m.myWidget(context);
+          ModernNotification.show(
+            context,
+            title: 'تم حذف الملف بنجاح',
+            message: 'تمت إزالة الملف من جهازك',
+            type: NotificationType.success,
+          );
         },
         positiveBtnText: 'نعم',
         negativeBtnText: 'لا');
@@ -237,25 +243,79 @@ class GetCoursesState extends State<GetCourses> {
             );
           } else {
             return _filesPDF.isEmpty
-                ? Column(
-                    children: [
-                      RichText(
-                        text: TextSpan(
+                ? Center(
+                    child: Container(
+                      margin: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(24),
+                        child: Stack(
                           children: [
-                            WidgetSpan(
-                              child: Icon(Icons.wifi_off_sharp, size: 20),
+                            // Glass background
+                            BackdropFilter(
+                              filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
+                              child: Container(
+                                padding: const EdgeInsets.all(24),
+                                decoration: BoxDecoration(
+                                  color: Colors.white.withOpacity(0.05),
+                                  borderRadius: BorderRadius.circular(24),
+                                  border: Border.all(
+                                    color: Colors.white.withOpacity(0.1),
+                                    width: 1,
+                                  ),
+                                ),
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Container(
+                                      padding: const EdgeInsets.all(16),
+                                      decoration: BoxDecoration(
+                                        color: Colors.orange.withOpacity(0.1),
+                                        shape: BoxShape.circle,
+                                      ),
+                                      child: const Icon(
+                                        Icons.wifi_off_rounded,
+                                        size: 42,
+                                        color: Colors.orangeAccent,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 20),
+                                    const Text(
+                                      'لا يوجد اتصال بالإنترنت',
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(
+                                        fontFamily: 'Kufi',
+                                        fontSize: 18,
+                                        fontWeight: FontWeight.bold,
+                                        color: Colors.white,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 12),
+                                    Text(
+                                      "تحقق من إتصال جهازك بشبكة الأنترنت\nلـم تقم بتحميل أي ملفات في هـذا القسـم",
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(
+                                        fontFamily: 'Kufi',
+                                        fontSize: 13,
+                                        color: Colors.white.withOpacity(0.6),
+                                        height: 1.6,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
                             ),
-                            TextSpan(
-                                text:
-                                    " تحقق من إتصال جهازك بشبكة الأنترنت -\n لـم تقم بتحميل أي ملفات في هـذا القسـم -\n ",
-                                style: TextStyle(
-                                    color: Colors.orange,
-                                    fontSize: 12,
-                                    fontFamily: 'Kufi')),
+                            // Asymmetric glass border
+                            Positioned.fill(
+                              child: IgnorePointer(
+                                child: CustomPaint(
+                                  painter: AsymmetricGlassBorderPainter(radius: 24),
+                                ),
+                              ),
+                            ),
                           ],
                         ),
                       ),
-                    ],
+                    ),
                   )
                 : Scrollbar(
                     thumbVisibility: true,
@@ -270,40 +330,97 @@ class GetCoursesState extends State<GetCourses> {
                         i = i + 1;
                         String s = _filesPDF[index].path.split('/').last;
                         String ss = s.substring(0, s.indexOf('.pdf'));
-                        return Card(
-                            child: ListTile(
-                          title: widget.tri != 'xmore'
-                              ? Text(' الـنـمـوذج رقـم ' + i.toString(), // ss
-                                  style: TextStyle(
-                                      fontFamily: 'Kufi',
-                                      fontWeight: FontWeight.bold,
-                                      color: Colors.green,
-                                      fontSize: 14))
-                              : Text(ss, // ss
-                                  style: TextStyle(
-                                      fontFamily: 'Kufi',
-                                      fontWeight: FontWeight.bold,
-                                      color: Colors.green,
-                                      fontSize: 14)),
-                          leading: TextButton.icon(
-                            label: Text('حذف',
-                                style: TextStyle(
-                                    fontFamily: 'Kufi',
-                                    fontWeight: FontWeight.bold,
-                                    color: Colors.red,
-                                    fontSize: 10)),
-                            onPressed: () => deleteFile(index, context),
-                            icon: Icon(
-                              Icons.delete_forever_outlined,
-                              color: Colors.red,
+                        return Container(
+                          margin: const EdgeInsets.only(bottom: 12),
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(20),
+                            child: Stack(
+                              children: [
+                                // Glass background
+                                BackdropFilter(
+                                  filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
+                                  child: Container(
+                                    padding: const EdgeInsets.all(12),
+                                    decoration: BoxDecoration(
+                                      color: Colors.white.withOpacity(0.08),
+                                      borderRadius: BorderRadius.circular(20),
+                                      border: Border.all(
+                                        color: Colors.white.withOpacity(0.12),
+                                        width: 1,
+                                      ),
+                                    ),
+                                    child: Row(
+                                      textDirection: TextDirection.rtl,
+                                      children: [
+                                        // Delete Button
+                                        Container(
+                                          decoration: BoxDecoration(
+                                            color: Colors.red.withOpacity(0.1),
+                                            borderRadius: BorderRadius.circular(12),
+                                          ),
+                                          child: IconButton(
+                                            icon: const Icon(Icons.delete_forever_outlined, color: Colors.redAccent, size: 22),
+                                            onPressed: () => deleteFile(index, context),
+                                            tooltip: 'حذف',
+                                          ),
+                                        ),
+                                        const SizedBox(width: 12),
+                                        
+                                        // Title
+                                        Expanded(
+                                          child: Column(
+                                            crossAxisAlignment: CrossAxisAlignment.end,
+                                            children: [
+                                              Text(
+                                                widget.tri != 'xmore' 
+                                                  ? 'النموذج رقم ${i.toString()}' 
+                                                  : ss,
+                                                style: const TextStyle(
+                                                  fontFamily: 'Kufi',
+                                                  fontWeight: FontWeight.bold,
+                                                  color: Colors.white,
+                                                  fontSize: 15,
+                                                ),
+                                              ),
+                                              if (widget.tri != 'xmore')
+                                                Text(
+                                                  ss,
+                                                  style: TextStyle(
+                                                    fontFamily: 'Kufi',
+                                                    color: Colors.white.withOpacity(0.5),
+                                                    fontSize: 10,
+                                                  ),
+                                                  maxLines: 1,
+                                                  overflow: TextOverflow.ellipsis,
+                                                ),
+                                            ],
+                                          ),
+                                        ),
+                                        const SizedBox(width: 12),
+                                        
+                                        // Open Button
+                                        courseContentButtonOffLign(
+                                          null,
+                                          _filesPDF[index].path.toString(),
+                                          ' النموذج رقم ' + i.toString(),
+                                          widget.tri,
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                                // Asymmetric glass border
+                                Positioned.fill(
+                                  child: IgnorePointer(
+                                    child: CustomPaint(
+                                      painter: AsymmetricGlassBorderPainter(radius: 20),
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
-                          trailing: courseContentButtonOffLign(
-                              null,
-                              _filesPDF[index].path.toString(),
-                              ' النموذج رقم ' + i.toString(),
-                              widget.tri),
-                        ));
+                        );
                       },
                     ),
                   );

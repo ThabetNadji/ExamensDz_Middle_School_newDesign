@@ -1,3 +1,4 @@
+import 'dart:ui';
 import 'package:flutter/cupertino.dart'; // Added for iOS feel
 import 'package:flutter/material.dart';
 import 'package:myEduApp/View/CourseProcessing/readerTheme.dart';
@@ -5,12 +6,12 @@ import 'package:myEduApp/View/main/NetworkCheck.dart';
 import 'package:myEduApp/View/main/devicesType.dart';
 import 'package:myEduApp/View/main/theme.dart';
 import 'package:provider/provider.dart';
-import 'package:quickalert/models/quickalert_type.dart';
-import 'package:quickalert/widgets/quickalert_dialog.dart';
+import 'package:flutter/services.dart';
 import 'GradientSliverHeader.dart';
 import '../ad_helper/nativeAds.dart';
 import 'curvedPainter_.dart';
 import 'getCourses.dart';
+import '../PrimerAndSecondray/AsymmetricGlassBorderPainter.dart';
 
 class ShowCourses extends StatefulWidget {
   final String years, courseName, level, sp;
@@ -31,14 +32,67 @@ class _ShowCoursesState extends State<ShowCourses> with SingleTickerProviderStat
   }
 
   void _showAlert(BuildContext context) {
-    QuickAlert.show(
-        context: context,
-        type: QuickAlertType.success,
-        textColor: const Color(0xFF167F57),
-        title: 'إعدادات قارئ الملفات',
-        confirmBtnText: 'تم',
-        confirmBtnColor: const Color(0xFF167F57),
-        widget: readerTheme());
+    showCupertinoDialog(
+      context: context,
+      barrierDismissible: true,
+      builder: (context) => TweenAnimationBuilder<double>(
+        duration: const Duration(milliseconds: 400),
+        tween: Tween(begin: 0.0, end: 1.0),
+        curve: Curves.easeOutBack,
+        builder: (context, value, child) => Transform.scale(
+          scale: value,
+          child: child,
+        ),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+          child: CupertinoAlertDialog(
+            title: Column(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF167F57).withOpacity(0.1),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    CupertinoIcons.settings,
+                    size: 32,
+                    color: Color(0xFF167F57),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                const Text(
+                  'إعدادات القارئ',
+                  style: TextStyle(
+                    fontFamily: 'Kufi',
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ],
+            ),
+            content: Padding(
+              padding: const EdgeInsets.only(top: 16),
+              child: readerTheme(),
+            ),
+            actions: [
+              CupertinoDialogAction(
+                isDefaultAction: true,
+                onPressed: () => Navigator.pop(context),
+                child: const Text(
+                  'تـم',
+                  style: TextStyle(
+                    fontFamily: 'Kufi',
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF167F57),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   @override
@@ -46,11 +100,17 @@ class _ShowCoursesState extends State<ShowCourses> with SingleTickerProviderStat
     return Consumer<ThemeProvider>(builder: (context, value, child) {
       bool isDark = value.getTheme().brightness == Brightness.dark;
 
-      return Scaffold(
-        backgroundColor: isDark ? Colors.black : const Color(0xFFF2F2F7), // iOS Background Color
-        body: DefaultTabController(
-          length: 4,
-          child: NestedScrollView(
+      return AnnotatedRegion<SystemUiOverlayStyle>(
+        value: SystemUiOverlayStyle(
+          statusBarColor: Colors.transparent,
+          statusBarIconBrightness: Brightness.light,
+          statusBarBrightness: Brightness.dark,
+        ),
+        child: Scaffold(
+          backgroundColor: isDark ? Colors.black : const Color(0xFFF2F2F7), // iOS Background Color
+          body: DefaultTabController(
+            length: 4,
+            child: NestedScrollView(
             physics: const BouncingScrollPhysics(),
             headerSliverBuilder: (context, innerBoxIsScrolled) {
               return [
@@ -69,12 +129,11 @@ class _ShowCoursesState extends State<ShowCourses> with SingleTickerProviderStat
       onPressed: () => Navigator.pop(context),
     ),
 
-    // 🔹 Large title (visible when expanded)
     largeTitle: Text(
       "${widget.courseName} ${widget.years}",
       style: const TextStyle(
         fontFamily: 'Kufi',
-        fontSize: 22,
+        fontSize: 18,
         fontWeight: FontWeight.bold,
         color: Colors.white,
       ),
@@ -83,10 +142,10 @@ class _ShowCoursesState extends State<ShowCourses> with SingleTickerProviderStat
 
     // 🔹 Small title (visible when collapsed)
     smallTitle: Text(
-      widget.courseName,
+      "${widget.courseName} ${widget.years}",
       style: const TextStyle(
         fontFamily: 'Kufi',
-        fontSize: 16,
+        fontSize: 18,
         fontWeight: FontWeight.w600,
         color: Colors.white,
       ),
@@ -100,25 +159,50 @@ class _ShowCoursesState extends State<ShowCourses> with SingleTickerProviderStat
       onPressed: () => _showAlert(context),
     ),
 
-    bottom: TabBar(
-      controller: _tabController,
-      indicator: BoxDecoration(
-        borderRadius: BorderRadius.circular(10),
-        color: Colors.white,
+    bottom: Container(
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: Colors.black.withOpacity(0.12),
+        borderRadius: BorderRadius.circular(12),
       ),
-      labelColor: const Color(0xFF167F57),
-      unselectedLabelColor: Colors.white,
-      tabs: const [
-        Tab(text: "فصل 1"),
-        Tab(text: "فصل 2"),
-        Tab(text: "فصل 3"),
-        Tab(text: "مرفقات"),
-      ],
+      child: TabBar(
+        controller: _tabController,
+        dividerColor: Colors.transparent,
+        indicatorSize: TabBarIndicatorSize.tab,
+        indicator: BoxDecoration(
+          borderRadius: BorderRadius.circular(10),
+          color: Colors.white,
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.1),
+              blurRadius: 4,
+              offset: const Offset(0, 2),
+            ),
+          ],
+        ),
+        labelColor: const Color(0xFF167F57),
+        unselectedLabelColor: Colors.white.withOpacity(0.9),
+        labelStyle: const TextStyle(
+          fontFamily: 'Kufi',
+          fontWeight: FontWeight.bold,
+          fontSize: 13,
+        ),
+        unselectedLabelStyle: const TextStyle(
+          fontFamily: 'Kufi',
+          fontWeight: FontWeight.w500,
+          fontSize: 12,
+        ),
+        tabs: const [
+          Tab(text: "فصل 1"),
+          Tab(text: "فصل 2"),
+          Tab(text: "فصل 3"),
+          Tab(text: "مرفقات"),
+        ],
+      ),
     ),
   ),
 ),
-
-
               ];
             },
             body: TabBarView(
@@ -133,9 +217,10 @@ class _ShowCoursesState extends State<ShowCourses> with SingleTickerProviderStat
             ),
           ),
         ),
-      );
-    });
-  }
+      ),
+    );
+  });
+}
 
   Widget _buildCourseList(String trim, String title) {
     return SingleChildScrollView(
@@ -172,21 +257,68 @@ class _ShowCoursesState extends State<ShowCourses> with SingleTickerProviderStat
       builder: (context, snapshot) {
         if (snapshot.hasData && snapshot.data.toString() == 'true') {
           return Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: Colors.green.withOpacity(0.1),
-              borderRadius: BorderRadius.circular(15),
-              border: Border.all(color: Colors.green.withOpacity(0.3)),
-            ),
-            child: Column(
-              children: [
-                const Text(
-                  'للعمل بدون إنترنت، قم بتحميل المواضيع أولاً ثم أوقف الاتصال لظهور الملفات المحفوظة',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(fontFamily: 'Kufi', fontSize: 12, color: Colors.green),
-                ),
-                curvedPainter_(),
-              ],
+            margin: const EdgeInsets.only(bottom: 16),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(20),
+              child: Stack(
+                children: [
+                  // Glass background
+                  BackdropFilter(
+                    filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                      decoration: BoxDecoration(
+                        color: Colors.greenAccent.withAlpha(15), 
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(
+                          color: Colors.white.withOpacity(0.12),
+                          width: 1,
+                        ),
+                      ),
+                      child: Row(
+                        textDirection: TextDirection.rtl,
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(10),
+                            decoration: BoxDecoration(
+                              color: Colors.green.withOpacity(0.15),
+                              shape: BoxShape.circle,
+                            ),
+                            child: const Icon(
+                              CupertinoIcons.info_circle_fill,
+                              color: Colors.greenAccent,
+                              size: 22,
+                            ),
+                          ),
+                          const SizedBox(width: 16),
+                          Expanded(
+                            child: Text(
+                              'لاستخدام التطبيق دون إنترنت، قم بتحميل المواضيع مسبقًا، ثم أوقف الاتصال بالإنترنت لعرض الملفات المحفوظة',
+                              textDirection: TextDirection.rtl,
+                              textAlign: TextAlign.right,
+                              style: const TextStyle(
+                                fontFamily: 'Kufi',
+                                fontSize: 13,
+                                height: 1.5,
+                                color: Colors.white,
+                                fontWeight: FontWeight.normal,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  // Asymmetric glass border
+                  Positioned.fill(
+                    child: IgnorePointer(
+                      child: CustomPaint(
+                        painter: AsymmetricGlassBorderPainter(radius: 20),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           );
         }

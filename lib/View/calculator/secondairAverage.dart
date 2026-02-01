@@ -20,6 +20,10 @@ class _secondairAverageState extends State<secondairAverage> with TickerProvider
   final secondTrim = TextEditingController();
   final thirdTrim = TextEditingController();
   
+  final _focusNode1 = FocusNode();
+  final _focusNode2 = FocusNode();
+  final _focusNode3 = FocusNode();
+  
   late AnimationController _animationController;
 
   @override
@@ -30,6 +34,10 @@ class _secondairAverageState extends State<secondairAverage> with TickerProvider
       duration: const Duration(milliseconds: 1000),
     );
     _animationController.forward();
+
+    _focusNode1.addListener(() => setState(() {}));
+    _focusNode2.addListener(() => setState(() {}));
+    _focusNode3.addListener(() => setState(() {}));
   }
 
   @override
@@ -38,6 +46,9 @@ class _secondairAverageState extends State<secondairAverage> with TickerProvider
     firstTrim.dispose();
     secondTrim.dispose();
     thirdTrim.dispose();
+    _focusNode1.dispose();
+    _focusNode2.dispose();
+    _focusNode3.dispose();
     super.dispose();
   }
 
@@ -87,9 +98,9 @@ class _secondairAverageState extends State<secondairAverage> with TickerProvider
                 const SizedBox(height: 24),
                 
                 // Trimester Inputs
-                _buildAnimatedInputCard(0, 'الفصل الأول', CupertinoIcons.number_circle_fill, firstTrim, isDark),
-                _buildAnimatedInputCard(1, 'الفصل الثاني', CupertinoIcons.number_circle_fill, secondTrim, isDark),
-                _buildAnimatedInputCard(2, 'الفصل الثالث', CupertinoIcons.number_circle_fill, thirdTrim, isDark),
+                _buildAnimatedInputCard(0, 'الفصل الأول', CupertinoIcons.number_circle_fill, firstTrim, _focusNode1, isDark),
+                _buildAnimatedInputCard(1, 'الفصل الثاني', CupertinoIcons.number_circle_fill, secondTrim, _focusNode2, isDark),
+                _buildAnimatedInputCard(2, 'الفصل الثالث', CupertinoIcons.number_circle_fill, thirdTrim, _focusNode3, isDark),
 
                 const SizedBox(height: 32),
                 
@@ -170,7 +181,8 @@ class _secondairAverageState extends State<secondairAverage> with TickerProvider
     );
   }
 
-  Widget _buildAnimatedInputCard(int index, String label, IconData icon, TextEditingController controller, bool isDark) {
+  Widget _buildAnimatedInputCard(int index, String label, IconData icon, TextEditingController controller, FocusNode focusNode, bool isDark) {
+    bool isFocused = focusNode.hasFocus;
     return AnimatedBuilder(
       animation: _animationController,
       builder: (context, child) {
@@ -201,12 +213,21 @@ class _secondairAverageState extends State<secondairAverage> with TickerProvider
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                   decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.08),
+                    color: isFocused 
+                        ? Colors.white.withOpacity(0.15) 
+                        : Colors.white.withOpacity(0.08),
                     borderRadius: BorderRadius.circular(20),
                     border: Border.all(
-                      color: Colors.white.withOpacity(0.1),
-                      width: 1,
+                      color: isFocused ? Colors.green.withOpacity(0.5) : Colors.white.withOpacity(0.1),
+                      width: isFocused ? 2 : 1,
                     ),
+                    boxShadow: isFocused ? [
+                      BoxShadow(
+                        color: Colors.green.withOpacity(0.2),
+                        blurRadius: 15,
+                        spreadRadius: 1,
+                      )
+                    ] : [],
                   ),
                   child: Row(
                     textDirection: TextDirection.rtl,
@@ -247,13 +268,16 @@ class _secondairAverageState extends State<secondairAverage> with TickerProvider
                           keyboardType: const TextInputType.numberWithOptions(decimal: true),
                           inputFormatters: [CustomRangeTextInputFormatter()],
                           decoration: BoxDecoration(
-                            color: Colors.black.withOpacity(0.2),
+                            color: isFocused 
+                                ? Colors.black.withOpacity(0.4) 
+                                : Colors.black.withOpacity(0.2),
                             borderRadius: BorderRadius.circular(10),
                             border: Border.all(
-                              color: Colors.white.withOpacity(0.1),
+                              color: isFocused ? Colors.green.withOpacity(0.5) : Colors.white.withOpacity(0.1),
                               width: 1,
                             ),
                           ),
+                          focusNode: focusNode,
                           style: const TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.bold,
