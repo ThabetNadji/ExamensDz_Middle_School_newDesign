@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:myEduApp/View/Buttons/courseContentButton.dart';
 import 'package:myEduApp/View/Buttons/courseContentButtonMore.dart';
 import 'package:myEduApp/View/PDFreader/Viewpdf.dart';
+import 'dart:ui';
+import 'package:flutter/cupertino.dart';
 
 class GetCoursesWidget extends StatefulWidget {
   final String subject, years, tri, level, speciality, yearX;
@@ -314,18 +316,107 @@ class _GetCoursesWidgetState extends State<GetCoursesWidget>
 
         if (!snapshot.hasData || snapshot.data!.items.isEmpty) {
           return Center(
-            child: Padding(
-              padding: const EdgeInsets.all(40),
-              child: Text(
-                'لا توجد ملفات متاحة',
-                style: TextStyle(
-                  fontFamily: 'DroidArabicKufi',
-                  fontSize: 16,
-                  color: CupertinoColors.systemGrey,
+  child: Container(
+    margin: const EdgeInsets.symmetric(horizontal: 32, vertical: 40),
+    child: ClipRRect(
+      borderRadius: BorderRadius.circular(24),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 40),
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                Colors.white.withOpacity(0.2),
+                Colors.white.withOpacity(0.1),
+              ],
+            ),
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(
+              color: Colors.white.withOpacity(0.3),
+              width: 1.5,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.05),
+                blurRadius: 20,
+                offset: const Offset(0, 10),
+              ),
+            ],
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // Animated empty icon
+              Container(
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
+                      CupertinoColors.systemGrey.withOpacity(0.2),
+                      CupertinoColors.systemGrey.withOpacity(0.1),
+                    ],
+                  ),
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: CupertinoColors.systemGrey.withOpacity(0.3),
+                    width: 1.5,
+                  ),
+                ),
+                child: Icon(
+                  Icons.folder_open_rounded,
+                  size: 56,
+                  color: CupertinoColors.systemGrey.withOpacity(0.6),
                 ),
               ),
-            ),
-          );
+              const SizedBox(height: 24),
+              
+              // Title
+              const Text(
+                'لا توجد ملفات',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontFamily: 'DroidArabicKufi',
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                  color: Color(0xFF2C3E50),
+                ),
+              ),
+              const SizedBox(height: 12),
+              
+              // Description
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                decoration: BoxDecoration(
+                  color: Colors.white.withOpacity(0.15),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: Colors.white.withOpacity(0.2),
+                    width: 1,
+                  ),
+                ),
+                child: Text(
+                  'لا توجد ملفات متاحة في الوقت الحالي',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontFamily: 'DroidArabicKufi',
+                    fontSize: 14,
+                    color: CupertinoColors.systemGrey,
+                    height: 1.5,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  ),
+);
         }
 
         return Column(

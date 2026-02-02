@@ -12,6 +12,9 @@ import 'package:myEduApp/View/PDFreader/PdfView.dart';
 import 'package:myEduApp/View/ad_helper/nativeAds.dart';
 import 'package:myEduApp/View/ad_helper/interstitialAds.dart';
 import 'package:back_button_interceptor/back_button_interceptor.dart';
+import '../main/app_colors.dart';
+import 'dart:ui';
+import 'package:flutter/cupertino.dart';
 
 class Viewpdf extends StatefulWidget {
   final Future<String> futureUrl;
@@ -76,6 +79,7 @@ class _ViewpdfState extends State<Viewpdf> {
   }
 
   CupertinoNavigationBar _buildNavigationBar(MyViewModel vm) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     String fullPathFile =
         '${widget.level}/${widget.years}/${widget.subject}/${widget.tri}';
     String link = widget.fileName.split("/").last;
@@ -84,7 +88,7 @@ class _ViewpdfState extends State<Viewpdf> {
       middle: Text(
         widget.tri != 'xmore' ? 'النموذج رقم ${widget.num_sub}' : widget.num_sub,
         style: TextStyle(
-          fontFamily: 'Kufi',
+          fontFamily: 'DroidArabicKufi',
           fontWeight: FontWeight.w600,
           color: Theme.of(context).brightness == Brightness.dark ? CupertinoColors.white : CupertinoColors.black,
           decoration: TextDecoration.none,
@@ -108,75 +112,295 @@ class _ViewpdfState extends State<Viewpdf> {
           }
         },
       ),
-      backgroundColor: Theme.of(context).brightness == Brightness.dark ? CupertinoColors.black : const Color(0xFFF2F2F7).withOpacity(0.9),
+      backgroundColor: isDark ? AppColors.navBarBackground : const Color(0xFFF2F2F7).withOpacity(0.9),
       border: null,
     );
   }
 
-  Widget _buildLoading(MyViewModel vm) {
-    double progress = vm.getDownloadProgress() / 100;
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Card(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-          elevation: 6,
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Text(
-                  'جاري تحضير الملف',
-                  style: TextStyle(
-                    fontFamily: 'Kufi',
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                  ),
+Widget _buildLoading(MyViewModel vm) {
+  double progress = vm.getDownloadProgress() / 100;
+  
+  return Center(
+    child: Container(
+      margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(32),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+          child: Container(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  Colors.white.withOpacity(0.15),
+                  Colors.white.withOpacity(0.05),
+                ],
+              ),
+              borderRadius: BorderRadius.circular(32),
+              border: Border.all(
+                color: Colors.white.withOpacity(0.2),
+                width: 1,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.1),
+                  blurRadius: 30,
+                  offset: const Offset(0, 10),
                 ),
-                const SizedBox(height: 20),
-                LinearPercentIndicator(
-                  lineHeight: 10,
-                  percent: progress,
-                  barRadius: const Radius.circular(20),
-                  backgroundColor: Colors.grey.shade300,
-                  progressColor: CupertinoColors.activeBlue,
+                BoxShadow(
+                  color: Colors.white.withOpacity(0.1),
+                  blurRadius: 0,
+                  offset: const Offset(0, -1),
                 ),
-                const SizedBox(height: 12),
-                Text(
-                  '${vm.getDownloadProgress()}%',
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                const SizedBox(height: 20),
-                Text(
-                  _quotation.getQutation(_randomIndex),
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    fontFamily: 'Kufi',
-                    fontSize: 14,
-                    color: CupertinoColors.systemGreen,
-                  ),
-                ),
-                const SizedBox(height: 20),
-                const nativeAds(),
               ],
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(32),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  // Animated icon with glow effect - ORANGE
+                  TweenAnimationBuilder<double>(
+                    tween: Tween(begin: 0.0, end: 1.0),
+                    duration: const Duration(seconds: 2),
+                    builder: (context, value, child) {
+                      return Container(
+                        padding: const EdgeInsets.all(20),
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          gradient: LinearGradient(
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                            colors: [
+                              Colors.orange.withOpacity(0.2),
+                              Colors.orange.withOpacity(0.1),
+                            ],
+                          ),
+                          border: Border.all(
+                            color: Colors.orange.withOpacity(0.3),
+                            width: 1,
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.orange.withOpacity(0.3 * value),
+                              blurRadius: 20,
+                              spreadRadius: 2,
+                            ),
+                          ],
+                        ),
+                        child: const Icon(
+                          Icons.download_rounded,
+                          size: 48,
+                          color: Colors.orange,
+                        ),
+                      );
+                    },
+                    onEnd: () => setState(() {}),
+                  ),
+                  
+                  const SizedBox(height: 24),
+                  
+                  // Title - ORANGE
+                  const Text(
+                    'جاري تحضير الملف',
+                    style: TextStyle(
+                      fontFamily: 'DroidArabicKufi',
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.orange,
+                      decoration: TextDecoration.none,
+                    ),
+                  ),
+                  
+                  const SizedBox(height: 24),
+                  
+                  // Modern progress bar with glass effect - ORANGE
+                  Container(
+                    padding: const EdgeInsets.all(4),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(20),
+                      color: Colors.black.withOpacity(0.2),
+                      border: Border.all(
+                        color: Colors.white.withOpacity(0.15),
+                        width: 0.5,
+                      ),
+                    ),
+                    child: Stack(
+                      children: [
+                        // Background track
+                        Container(
+                          height: 12,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(16),
+                            color: Colors.white.withOpacity(0.1),
+                          ),
+                        ),
+                        // Progress bar with orange gradient
+                        FractionallySizedBox(
+                          widthFactor: progress,
+                          child: Container(
+                            height: 12,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(16),
+                              gradient: LinearGradient(
+                                colors: [
+                                  Colors.orange.shade400,
+                                  Colors.orange.shade600,
+                                ],
+                              ),
+                              border: Border.all(
+                                color: Colors.orange.withOpacity(0.5),
+                                width: 0.5,
+                              ),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.orange.withOpacity(0.4),
+                                  blurRadius: 8,
+                                  offset: const Offset(0, 0),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  
+                  const SizedBox(height: 16),
+                  
+                  // Percentage with animated counter - ORANGE
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 8,
+                        ),
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            colors: [
+                              Colors.orange.withOpacity(0.2),
+                              Colors.orange.withOpacity(0.1),
+                            ],
+                          ),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: Colors.orange.withOpacity(0.3),
+                            width: 1,
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(
+                              Icons.speed_rounded,
+                              size: 16,
+                              color: Colors.orange,
+                            ),
+                            const SizedBox(width: 8),
+                            Text(
+                              '${vm.getDownloadProgress()}%',
+                              style: const TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w600,
+                                color: Colors.orange,
+                                decoration: TextDecoration.none,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  
+                  const SizedBox(height: 24),
+                  
+                  // Divider with gradient
+                  Container(
+                    height: 0.5,
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: [
+                          Colors.transparent,
+                          Colors.white.withOpacity(0.2),
+                          Colors.transparent,
+                        ],
+                      ),
+                    ),
+                  ),
+                  
+                  const SizedBox(height: 24),
+                  
+                  // Quote with icon - WHITE (kept as is)
+                  Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.08),
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(
+                        color: Colors.white.withOpacity(0.15),
+                        width: 0.5,
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(8),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withOpacity(0.15),
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(
+                              color: Colors.white.withOpacity(0.2),
+                              width: 0.5,
+                            ),
+                          ),
+                          child: const Icon(
+                            Icons.format_quote_rounded,
+                            size: 18,
+                            color: Colors.white,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Text(
+                            _quotation.getQutation(_randomIndex),
+                            textAlign: TextAlign.right,
+                            style: TextStyle(
+                              fontFamily: 'DroidArabicKufi',
+                              fontSize: 13,
+                              color: Colors.white.withOpacity(0.9),
+                              height: 1.5,
+                              fontWeight: FontWeight.w400,
+                              decoration: TextDecoration.none,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  
+                  const SizedBox(height: 24),
+                  
+                  // Native ads
+                  const nativeAds(),
+                ],
+              ),
             ),
           ),
         ),
       ),
-    );
-  }
-
+    ),
+  );
+}
   @override
   Widget build(BuildContext context) {
     backContext = context;
     return Consumer<MyViewModel>(
       builder: (context, vm, _) {
         return CupertinoPageScaffold(
-          backgroundColor: const Color(0xFF1C1C1E),
+          backgroundColor: AppColors.mainBackground,
           navigationBar: _buildNavigationBar(vm),
           child: SafeArea(
             child: vm.getDownloadProgress() < 100

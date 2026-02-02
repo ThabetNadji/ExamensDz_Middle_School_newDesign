@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'app_colors.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class ThemeProvider extends ChangeNotifier {
@@ -41,10 +42,10 @@ class ThemeProvider extends ChangeNotifier {
   ThemeData darkTheme = ThemeData(
     brightness: Brightness.dark,
     primarySwatch: Colors.blue,
-    scaffoldBackgroundColor: Colors.black, // iOS Secondary System Background
-    cardColor: const Color(0xFF1C1C1E), // iOS Secondary System Fill
+    scaffoldBackgroundColor: AppColors.mainBackground, // iOS Secondary System Background
+    cardColor: AppColors.navBarColorBase, // iOS Secondary System Fill
     appBarTheme: const AppBarTheme(
-      backgroundColor: Colors.black,
+      backgroundColor: AppColors.mainBackground,
       elevation: 0,
       centerTitle: true,
       titleTextStyle: TextStyle(
@@ -65,7 +66,7 @@ class ThemeProvider extends ChangeNotifier {
     cardTheme: CardTheme(
       elevation: 0,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      color: const Color(0xFF1C1C1E),
+      color: AppColors.navBarColorBase,
       margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
     ),
   );

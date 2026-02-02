@@ -12,6 +12,8 @@ import 'dart:ui';
 import '../../Controller/GetExpan.dart';
 import '../PrimerAndSecondray/AsymmetricGlassBorderPainter.dart';
 import 'getCoursesWidget.dart';
+import 'package:flutter/cupertino.dart';
+
 
 // ignore: must_be_immutable
 class GetCourses extends StatefulWidget {
@@ -283,7 +285,7 @@ class GetCoursesState extends State<GetCourses> {
                                       'لا يوجد اتصال بالإنترنت',
                                       textAlign: TextAlign.center,
                                       style: TextStyle(
-                                        fontFamily: 'Kufi',
+                                        fontFamily: 'DroidArabicKufi',
                                         fontSize: 18,
                                         fontWeight: FontWeight.bold,
                                         color: Colors.white,
@@ -294,7 +296,7 @@ class GetCoursesState extends State<GetCourses> {
                                       "تحقق من إتصال جهازك بشبكة الأنترنت\nلـم تقم بتحميل أي ملفات في هـذا القسـم",
                                       textAlign: TextAlign.center,
                                       style: TextStyle(
-                                        fontFamily: 'Kufi',
+                                        fontFamily: 'DroidArabicKufi',
                                         fontSize: 13,
                                         color: Colors.white.withOpacity(0.6),
                                         height: 1.6,
@@ -376,7 +378,7 @@ class GetCoursesState extends State<GetCourses> {
                                                   ? 'النموذج رقم ${i.toString()}' 
                                                   : ss,
                                                 style: const TextStyle(
-                                                  fontFamily: 'Kufi',
+                                                  fontFamily: 'DroidArabicKufi',
                                                   fontWeight: FontWeight.bold,
                                                   color: Colors.white,
                                                   fontSize: 15,
@@ -386,7 +388,7 @@ class GetCoursesState extends State<GetCourses> {
                                                 Text(
                                                   ss,
                                                   style: TextStyle(
-                                                    fontFamily: 'Kufi',
+                                                    fontFamily: 'DroidArabicKufi',
                                                     color: Colors.white.withOpacity(0.5),
                                                     fontSize: 10,
                                                   ),
@@ -428,15 +430,41 @@ class GetCoursesState extends State<GetCourses> {
         } else {
           //SizedBox( height: 100,),
           return Column(
-            children: [
-              SizedBox(
-                height: 35,
-              ),
-              // that maean -> Loading until get good internal conection
-              Text('Loading...',
-                  style: TextStyle(color: Colors.orange, fontSize: 14))
-            ],
-          );
+  mainAxisAlignment: MainAxisAlignment.center,
+  children: [
+    const SizedBox(height: 35),
+    
+    // Modern circular progress with gradient
+    Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: LinearGradient(
+          colors: [
+            Colors.orange.withOpacity(0.1),
+            Colors.orange.withOpacity(0.05),
+          ],
+        ),
+      ),
+      child: const CupertinoActivityIndicator(
+        radius: 20,
+        color: Colors.orange,
+      ),
+    ),
+    
+    const SizedBox(height: 20),
+    
+    const Text(
+      '',
+      style: TextStyle(
+        fontFamily: 'Kufi',
+        color: Colors.orange,
+        fontSize: 16,
+        fontWeight: FontWeight.w600,
+      ),
+    ),
+  ],
+);
         } //plagiarism_outlined
       },
     );

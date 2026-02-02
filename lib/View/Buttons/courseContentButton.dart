@@ -91,7 +91,7 @@ class CourseContentButton extends StatelessWidget {
   Widget _buildContent(
       BuildContext context, String annee, bool withCorrection, String link) {
     TextStyle baseStyle = const TextStyle(
-      fontFamily: 'Kufi',
+      fontFamily: 'DroidArabicKufi',
       fontSize: 16,
       color: Colors.white,
       fontWeight: FontWeight.w600,

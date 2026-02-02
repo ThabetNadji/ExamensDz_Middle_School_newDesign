@@ -26,7 +26,7 @@ class _tableRowOneState extends State<tableRowOne> {
           widget.moduleName,
           textAlign: TextAlign.center,
           style: TextStyle(
-            fontFamily: 'Kufi',
+            fontFamily: 'DroidArabicKufi',
             fontSize: MediaQuery.of(context).size.width * 0.04,
             fontWeight: FontWeight.bold,
           ),
@@ -108,13 +108,13 @@ class tableRowThree extends StatelessWidget {
             ? Text(' X ' + moduleCoe,
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                    fontFamily: 'Kufi',
+                    fontFamily: 'DroidArabicKufi',
                     fontSize: 15,
                     fontWeight: FontWeight.bold))
             : Text('/',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                    fontFamily: 'Kufi',
+                    fontFamily: 'DroidArabicKufi',
                     fontSize: 15,
                     fontWeight: FontWeight.bold)));
   }

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/services.dart';
+import 'app_colors.dart';
 import 'package:myEduApp/View/main/theme.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -81,7 +83,7 @@ class _ContactUsPageState extends State<ContactUsPage>
       SnackBar(
         content: Text(
           message,
-          style: const TextStyle(fontFamily: 'Kufi'),
+          style: const TextStyle(fontFamily: 'DroidArabicKufi'),
         ),
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(
@@ -99,10 +101,16 @@ class _ContactUsPageState extends State<ContactUsPage>
 
     return Consumer<ThemeProvider>(
       builder: (context, themeProvider, child) {
-        return CupertinoPageScaffold(
-          backgroundColor: const Color(0xFF1C1C1E),
+        return AnnotatedRegion<SystemUiOverlayStyle>(
+          value: const SystemUiOverlayStyle(
+            statusBarColor: Colors.transparent,
+            statusBarIconBrightness: Brightness.light,
+            statusBarBrightness: Brightness.dark,
+          ),
+          child: CupertinoPageScaffold(
+            backgroundColor: AppColors.mainBackground, // Ultra dark
           navigationBar: CupertinoNavigationBar(
-            backgroundColor: CupertinoColors.black.withOpacity(0.8),
+            backgroundColor: AppColors.navBarBackground,
             border: null,
             middle: const Text(
               'تواصل معنا',
@@ -198,9 +206,9 @@ class _ContactUsPageState extends State<ContactUsPage>
               ),
             ),
           ),
-        );
-      },
-    );
+        ),
+      );
+    });
   }
 
   Widget _buildSectionTitle(
@@ -214,7 +222,7 @@ class _ContactUsPageState extends State<ContactUsPage>
         Text(
           title,
           style: TextStyle(
-            fontFamily: 'Kufi',
+            fontFamily: 'DroidArabicKufi',
             fontSize: 18,
             fontWeight: FontWeight.bold,
             color: colorScheme.onSurface,
@@ -309,7 +317,7 @@ class _ContactUsPageState extends State<ContactUsPage>
                     Text(
                       title,
                       style: TextStyle(
-                        fontFamily: 'Kufi',
+                        fontFamily: 'DroidArabicKufi',
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
                         color: colorScheme.onSurface,
@@ -320,7 +328,7 @@ class _ContactUsPageState extends State<ContactUsPage>
                     SelectableText(
                       subtitle,
                       style: TextStyle(
-                        fontFamily: 'Kufi',
+                        fontFamily: 'DroidArabicKufi',
                         fontSize: 13,
                         color: colorScheme.onSurfaceVariant,
                       ),
@@ -387,7 +395,7 @@ class _ContactUsPageState extends State<ContactUsPage>
               Text(
                 title,
                 style: TextStyle(
-                  fontFamily: 'Kufi',
+                  fontFamily: 'DroidArabicKufi',
                   fontSize: 15,
                   fontWeight: FontWeight.w600,
                   color: colorScheme.onSurface,
@@ -464,7 +472,7 @@ class _ContactUsPageState extends State<ContactUsPage>
                     Text(
                       title,
                       style: TextStyle(
-                        fontFamily: 'Kufi',
+                        fontFamily: 'DroidArabicKufi',
                         fontSize: 15,
                         fontWeight: FontWeight.bold,
                         color: colorScheme.onPrimaryContainer,
@@ -475,7 +483,7 @@ class _ContactUsPageState extends State<ContactUsPage>
                     Text(
                       'تحميل من متجر بلاي',
                       style: TextStyle(
-                        fontFamily: 'Kufi',
+                        fontFamily: 'DroidArabicKufi',
                         fontSize: 12,
                         color: colorScheme.onPrimaryContainer.withOpacity(0.7),
                       ),
@@ -510,7 +518,7 @@ class _ContactUsPageState extends State<ContactUsPage>
         Text(
           'ExamensDZ © $currentYear',
           style: TextStyle(
-            fontFamily: 'Kufi',
+            fontFamily: 'DroidArabicKufi',
             fontSize: 13,
             fontWeight: FontWeight.w500,
             color: colorScheme.onSurfaceVariant,
@@ -521,7 +529,7 @@ class _ContactUsPageState extends State<ContactUsPage>
         Text(
           'جميع الحقوق محفوظة',
           style: TextStyle(
-            fontFamily: 'Kufi',
+            fontFamily: 'DroidArabicKufi',
             fontSize: 12,
             color: colorScheme.onSurfaceVariant.withOpacity(0.7),
           ),

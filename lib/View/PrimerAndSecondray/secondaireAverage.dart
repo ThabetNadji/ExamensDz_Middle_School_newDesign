@@ -19,7 +19,7 @@ class _secondaireAverage extends State<secondaireAverage> {
             textAlign: TextAlign.center,
             style: TextStyle(
                 color: Colors.white,
-                fontFamily: 'Kufi',
+                fontFamily: 'DroidArabicKufi',
                 fontSize: 15,
                 fontWeight: FontWeight.bold)),
       ),

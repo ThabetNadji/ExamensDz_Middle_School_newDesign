@@ -91,7 +91,7 @@ class readerTheme extends StatelessWidget {
                   Text(
                     title,
                     style: const TextStyle(
-                      fontFamily: 'Kufi',
+                      fontFamily: 'DroidArabicKufi',
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
                     ),
@@ -99,7 +99,7 @@ class readerTheme extends StatelessWidget {
                   Text(
                     subtitle,
                     style: TextStyle(
-                      fontFamily: 'Kufi',
+                      fontFamily: 'DroidArabicKufi',
                       fontSize: 12,
                       color: Colors.grey.shade600,
                     ),

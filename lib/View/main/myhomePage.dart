@@ -7,6 +7,8 @@ import 'contactUs.dart';
 import 'myhomePage2.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/services.dart';
+import 'app_colors.dart';
 //import 'package:myEduApp/View/calculator/ListCoursesPrimer.dart';
 
 /// iOS-style levels screen following Apple's Human Interface Guidelines
@@ -48,8 +50,14 @@ class _HomePageState extends State<HomePage> {
     ];
 
     return Consumer<ThemeProvider>(builder: (context, theme, child) {
-      return Scaffold(
-        backgroundColor: const Color(0xFF1C1C1E),
+      return AnnotatedRegion<SystemUiOverlayStyle>(
+        value: const SystemUiOverlayStyle(
+          statusBarColor: Colors.transparent,
+          statusBarIconBrightness: Brightness.light,
+          statusBarBrightness: Brightness.dark,
+        ),
+        child: Scaffold(
+          backgroundColor: AppColors.mainBackground, // Ultra dark
         body: IndexedStack(
           index: _selectedIndex,
           children: pages,
@@ -57,10 +65,10 @@ class _HomePageState extends State<HomePage> {
         bottomNavigationBar: BottomNavigationBar(
           currentIndex: _selectedIndex,
           onTap: _onItemTapped,
-          backgroundColor: const Color(0xFF000000), // Ultra dark black
+          backgroundColor: AppColors.navBarBackground, // Ultra dark black
           elevation: 0,
           selectedItemColor: Colors.orange,
-          unselectedItemColor: Colors.white.withOpacity(0.5),
+          unselectedItemColor: Colors.white,
           showUnselectedLabels: true,
           type: BottomNavigationBarType.fixed,
           selectedLabelStyle: const TextStyle(
@@ -95,9 +103,10 @@ class _HomePageState extends State<HomePage> {
             ),
           ],
         ),
-      );
-    });
-  }
+      ),
+    );
+  });
+}
 }
 
 
@@ -124,9 +133,9 @@ class _LevelsScreenState extends State<LevelsScreen> {
     final isDark = brightness == Brightness.dark;
 
     return CupertinoPageScaffold(
-      backgroundColor: const Color(0xFF1C1C1E),
+      backgroundColor: AppColors.mainBackground, // Ultra dark
       navigationBar: CupertinoNavigationBar(
-        backgroundColor: CupertinoColors.black.withOpacity(0.8),
+        backgroundColor: AppColors.navBarBackground, // Slightly lighter
         border: null,
         middle: const Text(
           'المستويات الدراسية',

@@ -64,7 +64,7 @@ class _ShowCoursesState extends State<ShowCourses> with SingleTickerProviderStat
                 const Text(
                   'إعدادات القارئ',
                   style: TextStyle(
-                    fontFamily: 'Kufi',
+                    fontFamily: 'DroidArabicKufi',
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
                   ),
@@ -82,7 +82,7 @@ class _ShowCoursesState extends State<ShowCourses> with SingleTickerProviderStat
                 child: const Text(
                   'تـم',
                   style: TextStyle(
-                    fontFamily: 'Kufi',
+                    fontFamily: 'DroidArabicKufi',
                     fontWeight: FontWeight.bold,
                     color: Color(0xFF167F57),
                   ),
@@ -132,7 +132,7 @@ class _ShowCoursesState extends State<ShowCourses> with SingleTickerProviderStat
     largeTitle: Text(
       "${widget.courseName} ${widget.years}",
       style: const TextStyle(
-        fontFamily: 'Kufi',
+        fontFamily: 'DroidArabicKufi',
         fontSize: 18,
         fontWeight: FontWeight.bold,
         color: Colors.white,
@@ -144,7 +144,7 @@ class _ShowCoursesState extends State<ShowCourses> with SingleTickerProviderStat
     smallTitle: Text(
       "${widget.courseName} ${widget.years}",
       style: const TextStyle(
-        fontFamily: 'Kufi',
+        fontFamily: 'DroidArabicKufi',
         fontSize: 18,
         fontWeight: FontWeight.w600,
         color: Colors.white,
@@ -184,12 +184,12 @@ class _ShowCoursesState extends State<ShowCourses> with SingleTickerProviderStat
         labelColor: const Color(0xFF167F57),
         unselectedLabelColor: Colors.white.withOpacity(0.9),
         labelStyle: const TextStyle(
-          fontFamily: 'Kufi',
+          fontFamily: 'DroidArabicKufi',
           fontWeight: FontWeight.bold,
           fontSize: 13,
         ),
         unselectedLabelStyle: const TextStyle(
-          fontFamily: 'Kufi',
+          fontFamily: 'DroidArabicKufi',
           fontWeight: FontWeight.w500,
           fontSize: 12,
         ),
@@ -233,7 +233,7 @@ class _ShowCoursesState extends State<ShowCourses> with SingleTickerProviderStat
             Text(
               title,
               style: const TextStyle(
-                fontFamily: 'Kufi',
+                fontFamily: 'DroidArabicKufi',
                 fontWeight: FontWeight.bold,
                 fontSize: 18,
               ),
@@ -297,7 +297,7 @@ class _ShowCoursesState extends State<ShowCourses> with SingleTickerProviderStat
                               textDirection: TextDirection.rtl,
                               textAlign: TextAlign.right,
                               style: const TextStyle(
-                                fontFamily: 'Kufi',
+                                fontFamily: 'DroidArabicKufi',
                                 fontSize: 13,
                                 height: 1.5,
                                 color: Colors.white,

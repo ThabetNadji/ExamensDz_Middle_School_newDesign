@@ -3,6 +3,8 @@ import 'GlassInfoRow.dart';
 import 'dart:ui';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import '../main/app_colors.dart';
 import 'package:myEduApp/View/main/theme.dart';
 import 'package:provider/provider.dart';
 import 'package:myEduApp/View/CourseProcessing/showCourses.dart';
@@ -100,7 +102,7 @@ class _ListCoursesPrimerState extends State<ListCoursesPrimer>
                 const Text(
                   'تنبيـــه',
                   style: TextStyle(
-                    fontFamily: 'Kufi',
+                    fontFamily: 'DroidArabicKufi',
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
                   ),
@@ -113,7 +115,7 @@ class _ListCoursesPrimerState extends State<ListCoursesPrimer>
                 'قم بإختيار السنة التي تريد عرض مواضيعها',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontFamily: 'Kufi',
+                  fontFamily: 'DroidArabicKufi',
                   fontSize: 15,
                   color: CupertinoColors.systemGrey,
                 ),
@@ -126,7 +128,7 @@ class _ListCoursesPrimerState extends State<ListCoursesPrimer>
                 child: const Text(
                   'حسناً',
                   style: TextStyle(
-                    fontFamily: 'Kufi',
+                    fontFamily: 'DroidArabicKufi',
                     fontWeight: FontWeight.bold,
                     color: CupertinoColors.activeBlue,
                   ),
@@ -173,10 +175,16 @@ class _ListCoursesPrimerState extends State<ListCoursesPrimer>
 
     return Consumer<ThemeProvider>(
       builder: (context, value, child) {
-        return CupertinoPageScaffold(
-          backgroundColor: const Color(0xFF1C1C1E),
+        return AnnotatedRegion<SystemUiOverlayStyle>(
+          value: const SystemUiOverlayStyle(
+            statusBarColor: Colors.transparent,
+            statusBarIconBrightness: Brightness.light,
+            statusBarBrightness: Brightness.dark,
+          ),
+          child: CupertinoPageScaffold(
+          backgroundColor: isDark ? AppColors.mainBackground : const Color(0xFFF2F2F7),
           navigationBar: CupertinoNavigationBar(
-            backgroundColor: isDark ? CupertinoColors.black : const Color(0xFFF2F2F7).withOpacity(0.8),
+            backgroundColor: isDark ? AppColors.navBarBackground : const Color(0xFFF2F2F7).withOpacity(0.8),
             border: null,
             middle: Text(
               widget.years,
@@ -231,6 +239,7 @@ class _ListCoursesPrimerState extends State<ListCoursesPrimer>
                 const SliverToBoxAdapter(child: SizedBox(height: 40)),
               ],
             ),
+            ),
           ),
         );
       },
@@ -241,9 +250,9 @@ class _ListCoursesPrimerState extends State<ListCoursesPrimer>
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: isDark
+        /* color: isDark
             ? CupertinoColors.systemGrey6.darkColor
-            : CupertinoColors.white,
+            : CupertinoColors.white, */
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(

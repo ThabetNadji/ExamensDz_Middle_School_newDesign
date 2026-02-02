@@ -8,6 +8,7 @@ import '../../Services/averageCalculator.dart';
 import '../ad_helper/interstitialAds.dart';
 import '../ad_helper/nativeAds.dart';
 import 'subjectsToChoice.dart';
+import '../main/app_colors.dart';
 
 class bemAverage extends StatefulWidget {
   const bemAverage({Key? key}) : super(key: key);
@@ -76,13 +77,19 @@ class _bemAverageState extends State<bemAverage> with TickerProviderStateMixin {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    return CupertinoPageScaffold(
-      backgroundColor: const Color(0xFF1C1C1E),
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: const SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness: Brightness.light,
+        statusBarBrightness: Brightness.dark,
+      ),
+      child: CupertinoPageScaffold(
+      backgroundColor: AppColors.mainBackground, // Ultra dark
       navigationBar: CupertinoNavigationBar(
         middle: Text(
           'حساب معدل BEM',
           style: TextStyle(
-            fontFamily: 'Kufi',
+            fontFamily: 'DroidArabicKufi',
             fontWeight: FontWeight.w600,
             color: isDark ? CupertinoColors.white : CupertinoColors.black,
             decoration: TextDecoration.none,
@@ -92,7 +99,7 @@ class _bemAverageState extends State<bemAverage> with TickerProviderStateMixin {
           color: isDark ? CupertinoColors.white : CupertinoColors.black,
           onPressed: _onBack,
         ),
-        backgroundColor: isDark ? CupertinoColors.black : const Color(0xFFF2F2F7).withOpacity(0.8),
+        backgroundColor: isDark ? AppColors.navBarBackground : const Color(0xFFF2F2F7).withOpacity(0.8),
       ),
       child: SafeArea(
         child: SingleChildScrollView(
@@ -171,7 +178,7 @@ class _bemAverageState extends State<bemAverage> with TickerProviderStateMixin {
           ),
         ),
       ),
-    );
+    ));
   }
 
   Widget _buildAnimatedCard(int index, String name, IconData icon, TextEditingController controller, String coe) {
@@ -230,7 +237,7 @@ class _bemAverageState extends State<bemAverage> with TickerProviderStateMixin {
                           name,
                           textDirection: TextDirection.rtl,
                           style: const TextStyle(
-                            fontFamily: 'Kufi',
+                            fontFamily: 'DroidArabicKufi',
                             fontWeight: FontWeight.bold,
                             fontSize: 15,
                             color: CupertinoColors.white,
@@ -335,7 +342,7 @@ class _bemAverageState extends State<bemAverage> with TickerProviderStateMixin {
         child: const Text(
           'احسب المعدل',
           style: TextStyle(
-            fontFamily: 'Kufi',
+            fontFamily: 'DroidArabicKufi',
             fontWeight: FontWeight.bold,
             color: Colors.white,
             fontSize: 18,
@@ -435,7 +442,7 @@ class _bemAverageState extends State<bemAverage> with TickerProviderStateMixin {
                 Text(
                   title,
                   style: const TextStyle(
-                    fontFamily: 'Kufi',
+                    fontFamily: 'DroidArabicKufi',
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
                   ),
@@ -463,7 +470,7 @@ class _bemAverageState extends State<bemAverage> with TickerProviderStateMixin {
                     message,
                     textAlign: TextAlign.center,
                     style: const TextStyle(
-                      fontFamily: 'Kufi',
+                      fontFamily: 'DroidArabicKufi',
                       fontSize: 16,
                       color: CupertinoColors.systemGrey,
                     ),
@@ -478,7 +485,7 @@ class _bemAverageState extends State<bemAverage> with TickerProviderStateMixin {
                 child: Text(
                   'حسناً',
                   style: TextStyle(
-                    fontFamily: 'Kufi',
+                    fontFamily: 'DroidArabicKufi',
                     fontWeight: FontWeight.bold,
                     color: isSuccess ? CupertinoColors.activeGreen : CupertinoColors.activeBlue,
                   ),

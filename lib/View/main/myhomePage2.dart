@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'app_colors.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:myEduApp/View/main/timeRemaing.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -17,9 +18,9 @@ class _HomePage2State extends State<HomePage2> {
   @override
   Widget build(BuildContext context) {
     return CupertinoPageScaffold(
-      backgroundColor: const Color(0xFF1C1C1E),
+      backgroundColor: AppColors.mainBackground, // Ultra dark
       navigationBar: CupertinoNavigationBar(
-        backgroundColor: CupertinoColors.black.withOpacity(0.8),
+        backgroundColor: AppColors.navBarBackground, // Slightly lighter
         border: null,
         middle: const Text(
           'الرئيسية',

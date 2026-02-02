@@ -8,6 +8,7 @@ import '../ad_helper/nativeAds.dart';
 import '../PrimerAndSecondray/AsymmetricGlassBorderPainter.dart';
 import '../EndEduc/showCoursesEnd.dart';
 import 'dart:ui';
+import '../main/app_colors.dart';
 
 class listCoursesBem extends StatefulWidget {
   final String years, level;
@@ -230,9 +231,9 @@ class _ListCoursesPrimerState extends State<listCoursesBem>
     return Consumer<ThemeProvider>(
       builder: (context, theme, child) {
         return CupertinoPageScaffold(
-          backgroundColor: const Color(0xFF1C1C1E),
+          backgroundColor: AppColors.mainBackground, // main page color
           navigationBar: CupertinoNavigationBar(
-            backgroundColor: CupertinoColors.black.withOpacity(0.8),
+            backgroundColor: AppColors.navBarBackground, // nav bar color
             border: null,
             middle: Text(
               widget.years == 'bem' ? 'شهادة التعليم المتوسط' : widget.years,

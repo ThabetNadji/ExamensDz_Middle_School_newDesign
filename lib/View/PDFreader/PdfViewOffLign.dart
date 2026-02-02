@@ -76,12 +76,12 @@ class _PdfViewState extends State<PdfViewOffLign> {
           title: widget.tri != 'xmore'
               ? Text(widget.fileName,
                   style: TextStyle(
-                      fontFamily: 'Kufi',
+                      fontFamily: 'DroidArabicKufi',
                       fontWeight: FontWeight.bold,
                       fontSize: 20))
               : Text(finaleName,
                   style: TextStyle(
-                      fontFamily: 'Kufi',
+                      fontFamily: 'DroidArabicKufi',
                       fontWeight: FontWeight.bold,
                       fontSize: 20)),
           leading: InkWell(
@@ -153,7 +153,7 @@ class _PdfViewState extends State<PdfViewOffLign> {
                             '/' +
                             _actualPage.toString(),
                         style: TextStyle(
-                            fontFamily: 'Kufi',
+                            fontFamily: 'DroidArabicKufi',
                             fontSize: 10,
                             fontWeight: FontWeight.bold,
                             color: Colors.green[800])),

@@ -59,7 +59,7 @@ class CourseContentButtonMore extends StatelessWidget {
                     link,
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      fontFamily: 'Kufi',
+                      fontFamily: '',
                       color: Colors.white,
                       fontSize: MediaQuery.of(context).size.height * 0.015,
                       fontWeight: FontWeight.bold,

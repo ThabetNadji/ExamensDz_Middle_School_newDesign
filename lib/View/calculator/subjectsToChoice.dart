@@ -121,7 +121,7 @@ class _subjectToChoiseState extends State<subjectToChoise> {
                   Text(
                     label,
                     style: TextStyle(
-                      fontFamily: 'Kufi',
+                      fontFamily: 'DroidArabicKufi',
                       fontSize: 12.5,
                       fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
                       letterSpacing: 0.2,

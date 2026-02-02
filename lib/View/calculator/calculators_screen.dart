@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/services.dart';
 import 'package:myEduApp/View/calculator/bemAverage.dart';
 import 'package:myEduApp/View/calculator/probaAverage.dart';
 import 'package:myEduApp/View/calculator/secondairAverage.dart';
+import '../main/app_colors.dart';
 
 /// Modern calculators screen following Material 3 design principles
 /// 
@@ -76,10 +78,16 @@ class _CalculatorsScreenState extends State<CalculatorsScreen>
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
-    return CupertinoPageScaffold(
-      backgroundColor: const Color(0xFF1C1C1E),
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: const SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness: Brightness.light,
+        statusBarBrightness: Brightness.dark,
+      ),
+      child: CupertinoPageScaffold(
+      backgroundColor: AppColors.mainBackground, // Ultra dark
       navigationBar: CupertinoNavigationBar(
-        backgroundColor: CupertinoColors.black.withOpacity(0.8),
+        backgroundColor: AppColors.navBarBackground, // Slightly lighter
         border: null,
         middle: const Text(
           'حساب المعدلات',
@@ -169,7 +177,7 @@ class _CalculatorsScreenState extends State<CalculatorsScreen>
           ],
         ),
       ),
-    );
+    ));
   }
 
   Widget _buildHeader(ColorScheme colorScheme) {

@@ -6,6 +6,7 @@ import 'package:myEduApp/View/main/theme.dart';
 import 'package:provider/provider.dart';
 import 'package:back_button_interceptor/back_button_interceptor.dart';
 import '../ad_helper/nativeAds.dart';
+import '../main/app_colors.dart';
 
 // Modern widget class
 class ShowCoursesScreen extends StatefulWidget {
@@ -72,7 +73,7 @@ class _ShowCoursesScreenState extends State<ShowCoursesScreen>
         
         return Scaffold(
           backgroundColor: isDarkMode 
-              ? const Color(0xFF121212) 
+              ?  AppColors.mainBackground
               : const Color(0xFFF5F7FA),
           extendBodyBehindAppBar: true,
           appBar: _buildModernAppBar(isDarkMode),
@@ -134,7 +135,7 @@ class _ShowCoursesScreenState extends State<ShowCoursesScreen>
       title: Text(
         '$_certificateTitle ${widget.yearX}',
         style: const TextStyle(
-          fontFamily: 'Kufi',
+          fontFamily: 'DroidArabicKufi',
           fontSize: 16,
           fontWeight: FontWeight.bold,
           color: Colors.white,
@@ -203,6 +204,10 @@ class _ShowCoursesScreenState extends State<ShowCoursesScreen>
           ),
         ],
       ),
+
+      /*  backgroundColor: CupertinoColors.black.withOpacity(0.8), // main page color
+          navigationBar: CupertinoNavigationBar(
+            backgroundColor: Color(0xFF1C1C1E).withOpacity(0.8), // nav bar color */
       child: Directionality(
   textDirection: TextDirection.rtl,
   child: Column(
@@ -289,7 +294,7 @@ class _ShowCoursesScreenState extends State<ShowCoursesScreen>
               Text(
                 label,
                 style: TextStyle(
-                  fontFamily: 'Kufi',
+                  fontFamily: 'DroidArabicKufi',
                   fontSize: 12,
                   color: isDarkMode 
                       ? Colors.white.withOpacity(0.6)
@@ -301,7 +306,7 @@ class _ShowCoursesScreenState extends State<ShowCoursesScreen>
               Text(
                 value,
                 style: TextStyle(
-                  fontFamily: 'Kufi',
+                  fontFamily: 'DroidArabicKufi',
                   fontSize: 16,
                   color: isDarkMode ? Colors.white : Colors.black87,
                   fontWeight: FontWeight.bold,

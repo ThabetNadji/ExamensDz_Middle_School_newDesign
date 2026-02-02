@@ -47,7 +47,7 @@ class CustomBTN extends StatelessWidget {
                 const Text(
                   'تنبيـــه',
                   style: TextStyle(
-                    fontFamily: 'Kufi',
+                    fontFamily: 'DroidArabicKufi',
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
                   ),
@@ -60,7 +60,7 @@ class CustomBTN extends StatelessWidget {
                 'قم بإختيار السنة التي تريد عرض مواضيعها',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontFamily: 'Kufi',
+                  fontFamily: 'DroidArabicKufi',
                   fontSize: 15,
                   color: CupertinoColors.systemGrey,
                 ),
@@ -73,7 +73,7 @@ class CustomBTN extends StatelessWidget {
                 child: const Text(
                   'حسناً',
                   style: TextStyle(
-                    fontFamily: 'Kufi',
+                    fontFamily: 'DroidArabicKufi',
                     fontWeight: FontWeight.bold,
                     color: CupertinoColors.activeBlue,
                   ),

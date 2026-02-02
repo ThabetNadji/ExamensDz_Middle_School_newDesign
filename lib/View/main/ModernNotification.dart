@@ -175,7 +175,7 @@ class _ModernNotificationWidgetState extends State<_ModernNotificationWidget>
                                     widget.title,
                                     textDirection: TextDirection.rtl,
                                     style: const TextStyle(
-                                      fontFamily: 'Kufi',
+                                      fontFamily: 'DroidArabicKufi',
                                       fontWeight: FontWeight.bold,
                                       fontSize: 17,
                                       color: Colors.white,
@@ -187,7 +187,7 @@ class _ModernNotificationWidgetState extends State<_ModernNotificationWidget>
                                     widget.message,
                                     textDirection: TextDirection.rtl,
                                     style: TextStyle(
-                                      fontFamily: 'Kufi',
+                                      fontFamily: 'DroidArabicKufi',
                                       fontSize: 14,
                                       color: Colors.white.withOpacity(0.85),
                                       decoration: TextDecoration.none,

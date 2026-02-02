@@ -36,7 +36,7 @@ class courseContentButtonOffLign extends StatelessWidget {
             Text(
               "تصفح",
               style: TextStyle(
-                fontFamily: 'Kufi',
+                fontFamily: 'DroidArabicKufi',
                 fontWeight: FontWeight.bold,
                 color: Colors.orange,
                 fontSize: MediaQuery.of(context).size.height * 0.015,

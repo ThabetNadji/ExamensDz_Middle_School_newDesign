@@ -16,7 +16,7 @@ class probaAverage extends StatelessWidget {
         middle: Text(
           'توقعات المعدل',
           style: TextStyle(
-            fontFamily: 'Kufi',
+            fontFamily: 'DroidArabicKufi',
             fontWeight: FontWeight.w600,
             decoration: TextDecoration.none,
             color: isDark ? CupertinoColors.white : CupertinoColors.black,
@@ -52,7 +52,7 @@ class probaAverage extends StatelessWidget {
                 const Text(
                   'قريباً جداً',
                   style: TextStyle(
-                    fontFamily: 'Kufi',
+                    fontFamily: 'DroidArabicKufi',
                     fontSize: 28,
                     fontWeight: FontWeight.bold,
                     decoration: TextDecoration.none,
@@ -64,7 +64,7 @@ class probaAverage extends StatelessWidget {
                   'هذه الميزة (حساب النقاط اللازمة للهدف) قيد التطوير حالياً وستكون متوفرة في التحديث القادم لتجربة أفضل.',
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    fontFamily: 'Kufi',
+                    fontFamily: 'DroidArabicKufi',
                     fontSize: 16,
                     color: isDark ? Colors.white70 : Colors.black54,
                     height: 1.5,
@@ -79,7 +79,7 @@ class probaAverage extends StatelessWidget {
                   child: const Text(
                     'الرجوع',
                     style: TextStyle(
-                      fontFamily: 'Kufi',
+                      fontFamily: 'DroidArabicKufi',
                       fontWeight: FontWeight.bold,
                       decoration: TextDecoration.none,
                     ),

@@ -5,6 +5,7 @@ import 'dart:ui';
 import 'package:myEduApp/Services/averageCalculator.dart';
 import '../ad_helper/interstitialAds.dart';
 import '../ad_helper/nativeAds.dart';
+import '../main/app_colors.dart';
 
 class secondairAverage extends StatefulWidget {
   const secondairAverage({Key? key}) : super(key: key);
@@ -63,13 +64,19 @@ class _secondairAverageState extends State<secondairAverage> with TickerProvider
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    return CupertinoPageScaffold(
-      backgroundColor: const Color(0xFF1C1C1E),
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: const SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness: Brightness.light,
+        statusBarBrightness: Brightness.dark,
+      ),
+      child: CupertinoPageScaffold(
+      backgroundColor: AppColors.mainBackground, // Ultra dark
       navigationBar: CupertinoNavigationBar(
         middle: Text(
           'معدل القبول للثانوي',
           style: TextStyle(
-            fontFamily: 'Kufi',
+            fontFamily: 'DroidArabicKufi',
             fontWeight: FontWeight.w600,
             color: isDark ? CupertinoColors.white : CupertinoColors.black,
             decoration: TextDecoration.none,
@@ -79,7 +86,7 @@ class _secondairAverageState extends State<secondairAverage> with TickerProvider
           color: isDark ? CupertinoColors.white : CupertinoColors.black,
           onPressed: _onBack,
         ),
-        backgroundColor: isDark ? CupertinoColors.black : const Color(0xFFF2F2F7).withOpacity(0.8),
+        backgroundColor: isDark ? AppColors.navBarBackground : const Color(0xFFF2F2F7).withOpacity(0.8),
       ),
       child: SafeArea(
         child: SingleChildScrollView(
@@ -113,7 +120,7 @@ class _secondairAverageState extends State<secondairAverage> with TickerProvider
           ),
         ),
       ),
-    );
+    ));
   }
 
   Widget _buildInfoCard(bool isDark) {
@@ -144,7 +151,7 @@ class _secondairAverageState extends State<secondairAverage> with TickerProvider
             'معدل الإنقاذ',
             textAlign: TextAlign.center,
             style: const TextStyle(
-  fontFamily: 'Kufi',
+  fontFamily: 'DroidArabicKufi',
   fontSize: 20,
   color: Colors.white,
   height: 1.4, // ⭐ FIX
@@ -158,7 +165,7 @@ class _secondairAverageState extends State<secondairAverage> with TickerProvider
             'هو المعدل الأدنى الذي يجب أن تتحصل عليه في شهادة التعليم المتوسط لضمان الإنتقال إلى السنة أولى ثانوي',
             textAlign: TextAlign.center,
             style: TextStyle(
-              fontFamily: 'Kufi',
+              fontFamily: 'DroidArabicKufi',
               fontSize: 12,
               color: Colors.white,
               decoration: TextDecoration.none,
@@ -169,7 +176,7 @@ class _secondairAverageState extends State<secondairAverage> with TickerProvider
             '(كلما كان هذا المعدل أقل من 10 فهذا جيد لك)',
             textAlign: TextAlign.center,
             style: TextStyle(
-              fontFamily: 'Kufi',
+              fontFamily: 'DroidArabicKufi',
               color: Colors.orangeAccent,
               fontSize: 11,
               fontWeight: FontWeight.bold,
@@ -246,7 +253,7 @@ class _secondairAverageState extends State<secondairAverage> with TickerProvider
                           label,
                           textDirection: TextDirection.rtl,
                           style: const TextStyle(
-                            fontFamily: 'Kufi',
+                            fontFamily: 'DroidArabicKufi',
                             fontWeight: FontWeight.bold,
                             fontSize: 15,
                             color: CupertinoColors.white,
@@ -327,7 +334,7 @@ class _secondairAverageState extends State<secondairAverage> with TickerProvider
         child: const Text(
           'احسب معدل القبول',
           style: TextStyle(
-            fontFamily: 'Kufi',
+            fontFamily: 'DroidArabicKufi',
             fontWeight: FontWeight.bold,
             color: Colors.white,
             fontSize: 18,
@@ -414,7 +421,7 @@ class _secondairAverageState extends State<secondairAverage> with TickerProvider
                 Text(
                   title,
                   style: const TextStyle(
-                    fontFamily: 'Kufi',
+                    fontFamily: 'DroidArabicKufi',
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
                   ),
@@ -442,7 +449,7 @@ class _secondairAverageState extends State<secondairAverage> with TickerProvider
                     message,
                     textAlign: TextAlign.center,
                     style: const TextStyle(
-                      fontFamily: 'Kufi',
+                      fontFamily: 'DroidArabicKufi',
                       fontSize: 16,
                       color: CupertinoColors.systemGrey,
                     ),
@@ -457,7 +464,7 @@ class _secondairAverageState extends State<secondairAverage> with TickerProvider
                 child: Text(
                   'حسناً',
                   style: TextStyle(
-                    fontFamily: 'Kufi',
+                    fontFamily: 'DroidArabicKufi',
                     fontWeight: FontWeight.bold,
                     color: isSuccess ? CupertinoColors.activeGreen : CupertinoColors.activeBlue,
                   ),
