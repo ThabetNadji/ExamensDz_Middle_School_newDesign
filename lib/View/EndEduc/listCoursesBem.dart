@@ -76,10 +76,23 @@ class _ListCoursesPrimerState extends State<listCoursesBem>
       pageBuilder: (context, anim1, anim2) => const SizedBox(),
       transitionBuilder: (context, anim1, anim2, child) {
         final curve = Curves.easeOutBack.transform(anim1.value);
-        return Transform.scale(
-          scale: curve,
-          child: Opacity(
-            opacity: anim1.value,
+        return Stack(
+          children: [
+            // Full screen blur effect
+            Positioned.fill(
+              child: BackdropFilter(
+                filter: ImageFilter.blur(
+                  sigmaX: 5 * anim1.value, 
+                  sigmaY: 5 * anim1.value
+                ),
+                child: Container(color: Colors.transparent),
+              ),
+            ),
+            // The Dialog
+            Transform.scale(
+              scale: curve,
+              child: Opacity(
+                opacity: anim1.value,
             child: AlertDialog(
               backgroundColor: Colors.transparent,
               contentPadding: EdgeInsets.zero,
@@ -176,6 +189,8 @@ class _ListCoursesPrimerState extends State<listCoursesBem>
               ),
             ),
           ),
+        ),
+          ],
         );
       },
     );

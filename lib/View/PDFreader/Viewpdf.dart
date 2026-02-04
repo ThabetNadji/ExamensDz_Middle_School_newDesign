@@ -13,6 +13,7 @@ import 'package:myEduApp/View/ad_helper/nativeAds.dart';
 import 'package:myEduApp/View/ad_helper/interstitialAds.dart';
 import 'package:back_button_interceptor/back_button_interceptor.dart';
 import '../main/app_colors.dart';
+import 'ModernPdfViewer.dart';
 import 'dart:ui';
 import 'package:flutter/cupertino.dart';
 
@@ -399,18 +400,41 @@ Widget _buildLoading(MyViewModel vm) {
     backContext = context;
     return Consumer<MyViewModel>(
       builder: (context, vm, _) {
-        return CupertinoPageScaffold(
-          backgroundColor: AppColors.mainBackground,
-          navigationBar: _buildNavigationBar(vm),
-          child: SafeArea(
-            child: vm.getDownloadProgress() < 100
-                ? _buildLoading(vm)
-                : PdfView(
-                    path:
-                        '/storage/emulated/0/Android/data/com.Moyenne.ExamensDZ/files/myDownload.pdf',
-                  ),
-          ),
-        );
+       final isDark = Theme.of(context).brightness == Brightness.dark;
+       String fullPathFile =
+           '${widget.level}/${widget.years}/${widget.subject}/${widget.tri}';
+       String link = widget.fileName.split("/").last;
+
+        if (vm.getDownloadProgress() < 100) {
+          return CupertinoPageScaffold(
+            backgroundColor: AppColors.mainBackground,
+            navigationBar: _buildNavigationBar(vm),
+            child: SafeArea(
+              child: _buildLoading(vm),
+            ),
+          );
+        } else {
+          return ModernPdfViewer(
+            title: widget.tri != 'xmore' ? 'النموذج رقم ${widget.num_sub}' : widget.num_sub,
+            filePath: '/storage/emulated/0/Android/data/com.Moyenne.ExamensDZ/files/myDownload.pdf',
+            actions: [
+               CupertinoButton(
+                padding: EdgeInsets.zero,
+                child: Icon(
+                  CupertinoIcons.arrow_down_to_line,
+                  color: isDark ? CupertinoColors.white : CupertinoColors.activeBlue,
+                ),
+                onPressed: () {
+                  if (widget.tri != "") {
+                    vm.savingFile(fullPathFile, link, context);
+                  } else {
+                    vm.savingFileBEM(context, fullPathFile, link);
+                  }
+                },
+              ),
+            ],
+          );
+        }
       },
     );
   }
