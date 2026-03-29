@@ -296,11 +296,13 @@ class _ShowCoursesState extends State<ShowCourses> with SingleTickerProviderStat
                               'لاستخدام التطبيق دون إنترنت، قم بتحميل المواضيع مسبقًا، ثم أوقف الاتصال بالإنترنت لعرض الملفات المحفوظة',
                               textDirection: TextDirection.rtl,
                               textAlign: TextAlign.right,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontFamily: 'DroidArabicKufi',
                                 fontSize: 13,
                                 height: 1.5,
-                                color: Colors.white,
+                                color: Theme.of(context).brightness == Brightness.dark 
+                                  ? Colors.white 
+                                  : Colors.black87,
                                 fontWeight: FontWeight.normal,
                               ),
                             ),

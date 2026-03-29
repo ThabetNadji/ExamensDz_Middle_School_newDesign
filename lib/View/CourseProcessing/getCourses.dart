@@ -164,11 +164,11 @@ class GetCourses extends StatefulWidget {
 class GetCoursesState extends State<GetCourses> {
   @override
   void initState() {
+    super.initState();
     Get.put(GetExpan());
     networkCheck.isInternet().then((internetState) {
       if (internetState == 'false') {
         getFiles(); //call getFiles() function on initial state.
-        super.initState();
       }
     });
   }
@@ -198,10 +198,16 @@ class GetCoursesState extends State<GetCourses> {
         Directory dir = Directory(dirX);
         List<FileSystemEntity> _files;
         _files = dir.listSync(recursive: true, followLinks: false);
+        
+        List<FileSystemEntity> tempPDF = [];
         for (FileSystemEntity entity in _files) {
           String path = entity.path;
-          if (path.endsWith('.pdf')) _filesPDF.add(entity);
+          if (path.endsWith('.pdf')) tempPDF.add(entity);
         }
+        
+        setState(() {
+          _filesPDF = tempPDF;
+        });
       } else {
         print('no files to show ....');
       }
@@ -258,10 +264,14 @@ class GetCoursesState extends State<GetCourses> {
                               child: Container(
                                 padding: const EdgeInsets.all(24),
                                 decoration: BoxDecoration(
-                                  color: Colors.white.withOpacity(0.05),
+                                  color: Theme.of(context).brightness == Brightness.dark 
+                                    ? Colors.white.withOpacity(0.05)
+                                    : Colors.black.withOpacity(0.05),
                                   borderRadius: BorderRadius.circular(24),
                                   border: Border.all(
-                                    color: Colors.white.withOpacity(0.1),
+                                    color: Theme.of(context).brightness == Brightness.dark
+                                      ? Colors.white.withOpacity(0.1)
+                                      : Colors.black.withOpacity(0.1),
                                     width: 1,
                                   ),
                                 ),
@@ -281,14 +291,16 @@ class GetCoursesState extends State<GetCourses> {
                                       ),
                                     ),
                                     const SizedBox(height: 20),
-                                    const Text(
+                                    Text(
                                       'لا يوجد اتصال بالإنترنت',
                                       textAlign: TextAlign.center,
                                       style: TextStyle(
                                         fontFamily: 'DroidArabicKufi',
                                         fontSize: 18,
                                         fontWeight: FontWeight.bold,
-                                        color: Colors.white,
+                                        color: Theme.of(context).brightness == Brightness.dark 
+                                          ? Colors.white 
+                                          : Colors.black87,
                                       ),
                                     ),
                                     const SizedBox(height: 12),
@@ -298,7 +310,9 @@ class GetCoursesState extends State<GetCourses> {
                                       style: TextStyle(
                                         fontFamily: 'DroidArabicKufi',
                                         fontSize: 13,
-                                        color: Colors.white.withOpacity(0.6),
+                                        color: Theme.of(context).brightness == Brightness.dark 
+                                          ? Colors.white.withOpacity(0.6)
+                                          : Colors.black54,
                                         height: 1.6,
                                       ),
                                     ),
@@ -344,10 +358,14 @@ class GetCoursesState extends State<GetCourses> {
                                   child: Container(
                                     padding: const EdgeInsets.all(12),
                                     decoration: BoxDecoration(
-                                      color: Colors.white.withOpacity(0.08),
+                                      color: Theme.of(context).brightness == Brightness.dark 
+                                        ? Colors.white.withOpacity(0.08)
+                                        : Colors.black.withOpacity(0.05),
                                       borderRadius: BorderRadius.circular(20),
                                       border: Border.all(
-                                        color: Colors.white.withOpacity(0.12),
+                                        color: Theme.of(context).brightness == Brightness.dark
+                                          ? Colors.white.withOpacity(0.12)
+                                          : Colors.black.withOpacity(0.1),
                                         width: 1,
                                       ),
                                     ),
@@ -377,10 +395,12 @@ class GetCoursesState extends State<GetCourses> {
                                                 widget.tri != 'xmore' 
                                                   ? 'النموذج رقم ${i.toString()}' 
                                                   : ss,
-                                                style: const TextStyle(
+                                                style: TextStyle(
                                                   fontFamily: 'DroidArabicKufi',
                                                   fontWeight: FontWeight.bold,
-                                                  color: Colors.white,
+                                                  color: Theme.of(context).brightness == Brightness.dark 
+                                                    ? Colors.white 
+                                                    : Colors.black87,
                                                   fontSize: 15,
                                                 ),
                                               ),
@@ -389,7 +409,9 @@ class GetCoursesState extends State<GetCourses> {
                                                   ss,
                                                   style: TextStyle(
                                                     fontFamily: 'DroidArabicKufi',
-                                                    color: Colors.white.withOpacity(0.5),
+                                                    color: Theme.of(context).brightness == Brightness.dark 
+                                                      ? Colors.white.withOpacity(0.5)
+                                                      : Colors.black54,
                                                     fontSize: 10,
                                                   ),
                                                   maxLines: 1,
